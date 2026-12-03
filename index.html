@@ -3,210 +3,451 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Red Card — Ventas y Stock</title>
+  <title>Red Card</title>
   <style>
     :root {
-      --bg: #f4f7fb;
+      --bg: #e6e6e6;
       --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --blue: #1d4ed8;
-      --blue-dark: #1e3a8a;
-      --blue-soft: #eff6ff;
-      --blue-border: #bfdbfe;
-      --black: #0f172a;
+      --ink: #09090b;
+      --muted: #52525b;
       --red: #dc2626;
-      --border: #cbd5e1;
+      --red-dark: #991b1b;
+      --red-bg: #fef2f2;
+      --red-border: #fca5a5;
+      --line: #d4d4d8;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
 
     body {
       margin: 0;
       background: var(--bg);
-      color: var(--text);
-      padding: 16px;
+      color: var(--ink);
+      min-height: 100vh;
     }
 
-    .app {
-      max-width: 820px;
+    /* Barra superior con todas las opciones arriba del todo */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--ink);
+      color: #ffffff;
+      border-bottom: 3px solid var(--red);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .brand-btn {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      padding: 4px 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .card-badge {
+      width: 22px;
+      height: 30px;
+      background: var(--red);
+      border-radius: 4px;
+      border: 2px solid #ffffff;
+      transform: skewX(-8deg);
+      flex-shrink: 0;
+      transition: transform 0.25s var(--ease);
+    }
+
+    .brand-btn:hover .card-badge {
+      transform: skewX(-8deg) rotate(-8deg);
+    }
+
+    .brand-name {
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: #a1a1aa;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      background: #18181b;
+      color: #ffffff;
+      border: 1px solid #3f3f46;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.15s var(--ease);
+    }
+
+    .nav-pill:hover {
+      border-color: var(--red);
+      transform: translateY(-1px);
+    }
+
+    .nav-pill:active {
+      transform: scale(0.97);
+    }
+
+    .nav-pill.active {
+      background: var(--red);
+      border-color: var(--red);
+      color: #ffffff;
+    }
+
+    .nav-pill.ghost {
+      background: #ffffff;
+      color: var(--ink);
+      border-color: #ffffff;
+    }
+
+    .nav-pill.ghost:hover {
+      background: #f4f4f5;
+      border-color: var(--red);
+    }
+
+    .container {
+      max-width: 860px;
       margin: 0 auto;
+      padding: 24px 16px 50px;
     }
 
-    header {
+    .alert-box {
+      display: none;
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      border-left: 5px solid var(--red);
+      color: var(--red-dark);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      animation: fadeSlide 0.3s var(--ease) both;
+    }
+
+    /* Cada página se muestra por separado */
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: screenEnter 0.32s var(--ease) both;
+    }
+
+    /* Portada: recuadro principal solo con Ingreso, Gasto y Ganancia */
+    .portada-frame {
+      background: var(--ink);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 28px 24px;
+      border: 2px solid var(--ink);
+      border-top: 6px solid var(--red);
+      box-shadow: 0 18px 40px rgba(9, 9, 11, 0.16);
+      animation: cardPop 0.38s var(--ease) both;
+    }
+
+    .portada-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #27272a;
+    }
+
+    .portada-title {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .portada-date {
+      font-size: 0.85rem;
+      color: #d4d4d8;
+      font-weight: 600;
+    }
+
+    .balance-square {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      background: #141417;
+      border: 1px solid #27272a;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    @media (max-width: 620px) {
+      .balance-square {
+        grid-template-columns: 1fr;
+      }
+      .balance-cell + .balance-cell {
+        border-left: none;
+        border-top: 1px solid #27272a;
+      }
+    }
+
+    .balance-cell {
+      padding: 22px 18px;
+      transition: background-color 0.2s var(--ease);
+    }
+
+    .balance-cell + .balance-cell {
+      border-left: 1px solid #27272a;
+    }
+
+    .balance-cell:hover {
+      background: #1c1c21;
+    }
+
+    .balance-cell.profit-cell {
+      background: #1f0a0c;
+    }
+
+    .balance-cell.profit-cell:hover {
+      background: #2b0d10;
+    }
+
+    .balance-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #a1a1aa;
+    }
+
+    .balance-cell.profit-cell .balance-label {
+      color: #fca5a5;
+    }
+
+    .balance-amount {
+      font-size: 1.95rem;
+      font-weight: 900;
+      margin-top: 8px;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .balance-amount.gasto {
+      color: #ef4444;
+    }
+
+    .balance-amount.negativo {
+      color: #f87171;
+    }
+
+    .bump {
+      animation: valueBump 0.35s var(--ease);
+    }
+
+    /* Secciones interiores */
+    .panel-card {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-top: 4px solid var(--blue);
-      border-radius: 14px;
-      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+    }
+
+    .panel-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--ink);
       flex-wrap: wrap;
     }
 
-    h1 { font-size: 1.35rem; margin: 0; color: var(--black); }
-    h3 { font-size: 1rem; margin: 18px 0 8px; color: var(--black); }
-    .sub { color: var(--muted); font-size: 0.88rem; }
-
-    .warn-banner {
-      display: none;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: var(--red);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      margin-bottom: 14px;
+    .panel-head h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 900;
+      text-transform: uppercase;
     }
 
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+    h3 {
+      margin: 18px 0 10px;
+      font-size: 0.98rem;
+      font-weight: 800;
     }
-
-    .stat {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-
-    .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
-    .stat-value { font-size: 1.35rem; font-weight: 800; margin-top: 4px; color: var(--black); }
-    .stat-value.blue { color: var(--blue); }
-    .stat-value.red { color: var(--red); }
-
-    .tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-
-    .tab-btn {
-      flex: 1;
-      min-width: 115px;
-      padding: 11px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--black);
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: var(--blue);
-      color: #ffffff;
-      border-color: var(--blue);
-    }
-
-    .panel {
-      display: none;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-    }
-
-    .panel.active { display: block; }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 12px;
     }
 
     label {
       display: block;
-      font-size: 0.84rem;
-      font-weight: 700;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       margin-bottom: 6px;
-      color: var(--black);
+      color: var(--ink);
     }
 
     input, select, textarea {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
-      border: 1px solid var(--border);
-      font-size: 0.96rem;
-      background: #ffffff;
-      color: var(--black);
+      border: 1px solid var(--line);
+      background: #fafafa;
+      color: var(--ink);
+      font-size: 0.95rem;
+      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), background-color 0.2s var(--ease);
     }
 
     input:focus, select:focus, textarea:focus {
-      outline: 2px solid var(--blue-border);
-      border-color: var(--blue);
+      outline: none;
+      background: #ffffff;
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px var(--red-bg);
     }
 
-    textarea { min-height: 90px; resize: vertical; font-family: inherit; }
+    textarea {
+      min-height: 88px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+    }
 
     .btn {
       width: 100%;
-      padding: 12px 15px;
+      padding: 12px 16px;
       border: none;
       border-radius: 10px;
-      font-size: 0.98rem;
-      font-weight: 700;
+      font-size: 0.95rem;
+      font-weight: 800;
       cursor: pointer;
-      margin-top: 10px;
-    }
-
-    .btn-primary { background: var(--blue); color: #ffffff; }
-    .btn-primary:hover { background: var(--blue-dark); }
-    .btn-dark { background: var(--black); color: #ffffff; }
-    .btn-outline {
-      background: #ffffff;
-      color: var(--black);
-      border: 1px solid var(--border);
-      width: auto;
-      padding: 7px 10px;
-      font-size: 0.82rem;
-      margin-top: 0;
-      font-weight: 600;
-      cursor: pointer;
-      border-radius: 8px;
-    }
-    .btn-danger {
-      background: #ffffff;
-      color: var(--red);
-      border: 1px solid #fecaca;
-      width: auto;
-      padding: 7px 10px;
-      font-size: 0.82rem;
-      margin-top: 0;
-      font-weight: 700;
-      cursor: pointer;
-      border-radius: 8px;
-    }
-    .btn-danger:hover {
-      background: #fef2f2;
-    }
-
-    .cart-box, .summary-box {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
       margin-top: 12px;
+      transition: transform 0.16s var(--ease), background-color 0.2s var(--ease);
     }
 
-    .summary-box {
-      background: var(--blue-soft);
-      border-color: var(--blue-border);
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: scale(0.985); }
+
+    .btn-red { background: var(--red); color: #ffffff; }
+    .btn-red:hover { background: var(--red-dark); }
+
+    .btn-black { background: var(--ink); color: #ffffff; }
+    .btn-black:hover { background: #27272a; }
+
+    .mini-btn {
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s var(--ease), background-color 0.18s var(--ease);
+    }
+
+    .mini-btn:hover { background: #f4f4f5; transform: translateY(-1px); }
+    .mini-btn.dark { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+    .mini-btn.del { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+    .mini-btn.del:hover { background: var(--red); color: #ffffff; }
+
+    .folder-filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .f-pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--ink);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s var(--ease);
+    }
+
+    .f-pill.active {
+      background: var(--red);
+      border-color: var(--red);
+      color: #ffffff;
+    }
+
+    .folder-box {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+      background: #ffffff;
+      animation: screenEnter 0.25s var(--ease) both;
+    }
+
+    .folder-title-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-weight: 700;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .f-count {
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .cart-box {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fafafa;
     }
 
     .cart-item {
@@ -215,280 +456,389 @@
       align-items: center;
       gap: 8px;
       padding: 7px 0;
-      border-bottom: 1px dashed var(--border);
-      font-size: 0.9rem;
+      border-bottom: 1px dashed var(--line);
+      font-size: 0.88rem;
+      animation: screenEnter 0.2s var(--ease) both;
     }
 
     .cart-item:last-child { border-bottom: none; }
 
+    .sale-total-bar {
+      margin-top: 12px;
+      background: var(--ink);
+      color: #ffffff;
+      border-left: 5px solid var(--red);
+      border-radius: 12px;
+      padding: 13px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-weight: 800;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 12px;
-      font-size: 0.9rem;
+      margin-top: 8px;
+      font-size: 0.88rem;
     }
 
     th, td {
       text-align: left;
       padding: 9px 7px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--line);
     }
 
-    th { color: var(--black); font-weight: 700; }
+    th {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
 
-    .low-stock { color: var(--red); font-weight: 800; }
+    .red-txt { color: var(--red); font-weight: 800; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
 
     .msg {
       margin-top: 10px;
       font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--blue);
+      font-weight: 800;
+      color: var(--ink);
       min-height: 20px;
     }
 
-    .backup-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .msg.err { color: var(--red); }
 
-    .action-group {
+    .actions-row, .backup-group {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
     }
 
     details {
-      margin-top: 16px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      background: #ffffff;
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #fafafa;
     }
 
-    summary { font-weight: 700; cursor: pointer; font-size: 0.92rem; color: var(--black); }
+    summary { font-weight: 800; cursor: pointer; font-size: 0.9rem; }
+
+    @keyframes screenEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes cardPop {
+      from { opacity: 0; transform: translateY(14px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes valueBump {
+      0% { transform: scale(0.96); }
+      50% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div id="storageWarning" class="warn-banner">
-      Aviso: tu navegador no está permitiendo guardar datos localmente (por ejemplo, en modo incógnito o con almacenamiento bloqueado). Usa "Guardar copia" para no perder cambios.
+  <!-- OPCIONES ARRIBA DEL TODO -->
+  <header class="top-nav">
+    <button class="brand-btn" onclick="openScreen('portada')">
+      <span class="card-badge"></span>
+      <span>
+        <span class="brand-name">Red Card</span><br />
+        <span class="brand-sub">Portada</span>
+      </span>
+    </button>
+
+    <nav class="nav-links" aria-label="Utilidades">
+      <button class="nav-pill active" id="nav-portada" onclick="openScreen('portada')">Portada</button>
+      <button class="nav-pill" id="nav-venta" onclick="openScreen('venta')">Anotar venta</button>
+      <button class="nav-pill" id="nav-deudores" onclick="openScreen('deudores')">Deudores</button>
+      <button class="nav-pill" id="nav-stock" onclick="openScreen('stock')">Stock de producto</button>
+      <button class="nav-pill" id="nav-gastos" onclick="openScreen('gastos')">Gastos</button>
+      <button class="nav-pill" id="nav-historial" onclick="openScreen('historial')">Historial</button>
+    </nav>
+
+    <div class="backup-group">
+      <button class="nav-pill ghost" onclick="exportData()">Guardar copia</button>
+      <button class="nav-pill" onclick="document.getElementById('importFile').click()">Recuperar copia</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="storageAlert" class="alert-box">
+      Tu navegador no está guardando datos localmente (revisa si estás en incógnito o con almacenamiento bloqueado). Usa "Guardar copia" para respaldar.
     </div>
 
-    <header>
-      <div>
-        <h1>Red Card — Ventas y Stock</h1>
-        <div class="sub" id="todayLabel"></div>
-      </div>
-      <div class="backup-row">
-        <button class="btn btn-outline" onclick="exportData()">Guardar copia</button>
-        <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">Recuperar copia</button>
-        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
-      </div>
-    </header>
-
-    <div class="stats">
-      <div class="stat">
-        <div class="stat-label">Ingresos hoy</div>
-        <div class="stat-value blue" id="statToday">$0.00</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">Gastos hoy</div>
-        <div class="stat-value red" id="statExpenses">$0.00</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">Ganancia hoy</div>
-        <div class="stat-value" id="statProfit">$0.00</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">Por cobrar</div>
-        <div class="stat-value" id="statDebts">$0.00</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">Bajo stock / Agotado</div>
-        <div class="stat-value red" id="statLow">0</div>
-      </div>
-    </div>
-
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('sale', this)">Anotar venta</button>
-      <button class="tab-btn" onclick="switchTab('stock', this)">Red Card</button>
-      <button class="tab-btn" onclick="switchTab('debts', this)">Deudas y gastos</button>
-      <button class="tab-btn" onclick="switchTab('history', this)">Resumen del día</button>
-    </div>
-
-    <!-- PESTAÑA 1: ANOTAR VENTA -->
-    <section id="tab-sale" class="panel active">
-      <div class="grid-2">
-        <div>
-          <label for="saleItem">Prenda / Talla / Versión</label>
-          <select id="saleItem"></select>
+    <!-- PORTADA: SOLO INGRESO, GASTO Y GANANCIA EN UN RECUADRO -->
+    <section id="screen-portada" class="screen active">
+      <div class="portada-frame">
+        <div class="portada-top">
+          <h1 class="portada-title">Red Card</h1>
+          <span class="portada-date" id="todayText"></span>
         </div>
-        <div>
-          <label for="saleQty">Cantidad</label>
-          <input type="number" id="saleQty" min="1" value="1" />
+
+        <div class="balance-square">
+          <div class="balance-cell">
+            <div class="balance-label">Ingreso</div>
+            <div class="balance-amount" id="valIngreso">$0.00</div>
+          </div>
+          <div class="balance-cell">
+            <div class="balance-label">Gasto</div>
+            <div class="balance-amount gasto" id="valGasto">$0.00</div>
+          </div>
+          <div class="balance-cell profit-cell">
+            <div class="balance-label">Ganancia</div>
+            <div class="balance-amount" id="valGanancia">$0.00</div>
+          </div>
         </div>
       </div>
-
-      <button class="btn btn-dark" onclick="addToCart()">+ Agregar a la venta actual</button>
-
-      <div class="cart-box">
-        <div class="sub"><strong>Prendas en esta venta:</strong></div>
-        <div id="cartList" class="sub" style="margin-top:6px;">Aún no has agregado prendas.</div>
-      </div>
-
-      <div class="summary-box">
-        <span>Total de la venta: <strong id="cartTotal">$0.00</strong></span>
-        <span class="sub" id="cartProfitHint"></span>
-      </div>
-
-      <button class="btn btn-primary" onclick="checkoutCart()">Guardar venta</button>
-      <div class="msg" id="saleMsg"></div>
     </section>
 
-    <!-- PESTAÑA 2: RED CARD -->
-    <section id="tab-stock" class="panel">
-      <h3>Red Card</h3>
-      <div class="grid-2">
-        <div>
-          <label for="itemName">Prenda / Camiseta</label>
-          <input type="text" id="itemName" placeholder="Ej. Camiseta Real Madrid" />
+    <!-- UTILIDAD 1: ANOTAR VENTA (CARPETA -> EQUIPO -> TALLA/VERSIÓN) -->
+    <section id="screen-venta" class="screen">
+      <div class="panel-card">
+        <div class="panel-head">
+          <h2>Anotar venta</h2>
+          <button class="mini-btn dark" onclick="openScreen('portada')">← Portada</button>
         </div>
-        <div>
-          <label for="itemSize">Talla</label>
-          <input type="text" id="itemSize" placeholder="Ej. M" />
+
+        <div class="grid-3">
+          <div>
+            <label for="saleFolder">1. Carpeta</label>
+            <select id="saleFolder" onchange="onFolderChange()"></select>
+          </div>
+          <div>
+            <label for="saleTeam">2. Equipo / Modelo</label>
+            <select id="saleTeam" onchange="onTeamChange()"></select>
+          </div>
+          <div>
+            <label for="saleItem">3. Talla / Versión</label>
+            <select id="saleItem"></select>
+          </div>
         </div>
-        <div>
-          <label for="itemVersion">Versión (opcional)</label>
-          <input type="text" id="itemVersion" placeholder="Ej. Local / Visitante / Retro" />
+
+        <div class="grid-2" style="margin-top:12px;">
+          <div>
+            <label for="saleQty">Cantidad</label>
+            <input type="number" id="saleQty" min="1" value="1" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button class="btn btn-black" style="margin-top:0;" onclick="addToCart()">+ Agregar prenda</button>
+          </div>
         </div>
-        <div>
-          <label for="itemCost">Costo unitario</label>
-          <input type="number" id="itemCost" min="0" step="0.01" placeholder="0.00" />
+
+        <div class="cart-box">
+          <div class="muted"><strong>En esta venta:</strong></div>
+          <div id="cartList" class="muted" style="margin-top:6px;">Sin prendas agregadas.</div>
         </div>
-        <div>
-          <label for="itemPrice">Precio de venta</label>
-          <input type="number" id="itemPrice" min="0" step="0.01" placeholder="0.00" />
+
+        <div class="sale-total-bar">
+          <span>Total: <span id="cartTotal">$0.00</span></span>
+          <span id="cartGain" style="color:#fca5a5; font-size:0.86rem;"></span>
         </div>
-        <div>
-          <label for="itemQty">Unidades en stock</label>
-          <input type="number" id="itemQty" min="0" value="1" />
-        </div>
+
+        <button class="btn btn-red" onclick="saveSale()">Guardar venta</button>
+        <div class="msg" id="saleMsg"></div>
       </div>
-
-      <button class="btn btn-dark" onclick="addOrUpdateItem()">Guardar prenda</button>
-      <div class="msg" id="stockMsg"></div>
-
-      <details>
-        <summary>Carga rápida por lista (varias prendas a la vez)</summary>
-        <p class="sub" style="margin:8px 0;">
-          Escribe una prenda por línea con este orden (si no tiene versión, deja ese espacio vacío entre comas):<br />
-          <code>Prenda, Talla, Versión, Costo, Precio, Stock</code>
-        </p>
-        <textarea id="bulkInput" placeholder="Camiseta Real Madrid, M, Local, 12, 25, 4&#10;Franela entrenamiento, L, , 8, 18, 6"></textarea>
-        <button class="btn btn-dark" onclick="bulkImportItems()">Cargar lista completa</button>
-      </details>
-
-      <h3>Inventario en Red Card</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Prenda</th>
-            <th>Talla / Versión</th>
-            <th>Precio</th>
-            <th>Stock</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody id="stockTable"></tbody>
-      </table>
     </section>
 
-    <!-- PESTAÑA 3: DEUDAS Y GASTOS -->
-    <section id="tab-debts" class="panel">
-      <h3>Anotar gasto del día (se resta de la ganancia de hoy)</h3>
-      <div class="grid-2">
-        <div>
-          <label for="expenseConcept">Concepto del gasto</label>
-          <input type="text" id="expenseConcept" placeholder="Ej. Pasaje / bolsas / envío" />
+    <!-- UTILIDAD 2: DEUDORES -->
+    <section id="screen-deudores" class="screen">
+      <div class="panel-card">
+        <div class="panel-head">
+          <h2>Deudores</h2>
+          <button class="mini-btn dark" onclick="openScreen('portada')">← Portada</button>
         </div>
-        <div>
-          <label for="expenseAmount">Monto gastado</label>
-          <input type="number" id="expenseAmount" min="0.01" step="0.01" placeholder="0.00" />
+
+        <div class="grid-2">
+          <div>
+            <label for="debtorName">Quién debe</label>
+            <input type="text" id="debtorName" placeholder="Nombre" />
+          </div>
+          <div>
+            <label for="debtAmount">Monto pendiente</label>
+            <input type="number" id="debtAmount" min="0.01" step="0.01" placeholder="0.00" />
+          </div>
+          <div>
+            <label for="debtGain">Ganancia al cobrar (opcional)</label>
+            <input type="number" id="debtGain" min="0" step="0.01" placeholder="0.00" />
+          </div>
+          <div>
+            <label for="debtNote">Detalle (opcional)</label>
+            <input type="text" id="debtNote" placeholder="Prenda / nota" />
+          </div>
         </div>
+
+        <button class="btn btn-red" onclick="addDebt()">Guardar deuda</button>
+        <div class="msg" id="debtMsg"></div>
+
+        <h3>Por cobrar</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Persona</th>
+              <th>Monto</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="debtsBody"></tbody>
+        </table>
       </div>
-      <button class="btn btn-dark" onclick="addExpense()">Registrar gasto de hoy</button>
-      <div class="msg" id="expenseMsg"></div>
-
-      <hr style="border:none; border-top:1px solid var(--border); margin:20px 0;" />
-
-      <h3>Anotar lo que le deben</h3>
-      <div class="grid-2">
-        <div>
-          <label for="debtorName">Quién debe</label>
-          <input type="text" id="debtorName" placeholder="Ej. Carlos Pérez" />
-        </div>
-        <div>
-          <label for="debtAmount">Monto pendiente</label>
-          <input type="number" id="debtAmount" min="0.01" step="0.01" placeholder="0.00" />
-        </div>
-        <div>
-          <label for="debtProfit">Ganancia estimada al cobrar (opcional)</label>
-          <input type="number" id="debtProfit" min="0" step="0.01" placeholder="0.00" />
-        </div>
-        <div>
-          <label for="debtNote">Detalle (prenda / nota)</label>
-          <input type="text" id="debtNote" placeholder="Ej. Camiseta M visitante, paga el viernes" />
-        </div>
-      </div>
-
-      <button class="btn btn-primary" onclick="addDebt()">Anotar deuda pendiente</button>
-      <div class="msg" id="debtMsg"></div>
-
-      <h3>Pendientes por cobrar</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Persona / Detalle</th>
-            <th>Monto</th>
-            <th>Acción</th>
-          </tr>
-        </thead>
-        <tbody id="debtsTable"></tbody>
-      </table>
     </section>
 
-    <!-- PESTAÑA 4: RESUMEN DEL DÍA -->
-    <section id="tab-history" class="panel">
-      <h3>Ventas y cobros de hoy</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Hora</th>
-            <th>Detalle</th>
-            <th>Cant.</th>
-            <th>Total</th>
-          </tr>
-        </thead>
-        <tbody id="salesTable"></tbody>
-      </table>
+    <!-- UTILIDAD 3: STOCK DE PRODUCTO (POR CARPETAS) -->
+    <section id="screen-stock" class="screen">
+      <div class="panel-card">
+        <div class="panel-head">
+          <h2>Stock de producto</h2>
+          <button class="mini-btn dark" onclick="openScreen('portada')">← Portada</button>
+        </div>
 
-      <h3>Gastos de hoy</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Hora</th>
-            <th>Concepto</th>
-            <th>Monto</th>
-          </tr>
-        </thead>
-        <tbody id="expensesTable"></tbody>
-      </table>
+        <div class="grid-2">
+          <div>
+            <label for="itemFolder">Carpeta</label>
+            <select id="itemFolder"></select>
+          </div>
+          <div>
+            <label for="itemName">Equipo / Producto</label>
+            <input type="text" id="itemName" placeholder="Ej. Real Madrid / Yankees / Baggy" />
+          </div>
+          <div>
+            <label for="itemSize">Talla</label>
+            <input type="text" id="itemSize" placeholder="Ej. M" />
+          </div>
+          <div>
+            <label for="itemVersion">Versión (opcional)</label>
+            <input type="text" id="itemVersion" placeholder="Ej. Local / Visitante / Retro" />
+          </div>
+          <div>
+            <label for="itemCost">Costo</label>
+            <input type="number" id="itemCost" min="0" step="0.01" placeholder="0.00" />
+          </div>
+          <div>
+            <label for="itemPrice">Precio venta</label>
+            <input type="number" id="itemPrice" min="0" step="0.01" placeholder="0.00" />
+          </div>
+          <div>
+            <label for="itemQty">Stock</label>
+            <input type="number" id="itemQty" min="0" value="1" />
+          </div>
+        </div>
+
+        <button class="btn btn-black" onclick="saveItem()">Guardar en stock</button>
+        <div class="msg" id="stockMsg"></div>
+
+        <details>
+          <summary>Carga rápida por lista</summary>
+          <p class="muted" style="margin:8px 0;">
+            Formato por línea: <code>Carpeta, Equipo/Producto, Talla, Versión, Costo, Precio, Stock</code>
+          </p>
+          <textarea id="bulkText" placeholder="Franelas de fútbol, Barcelona, M, Local, 12, 25, 4&#10;Baggys, Cargo negro, 32, , 15, 30, 5"></textarea>
+          <button class="btn btn-red" onclick="importBulk()">Cargar lista</button>
+        </details>
+
+        <h3>Carpetas</h3>
+        <div id="folderPills" class="folder-filters"></div>
+        <div id="folderList"></div>
+      </div>
     </section>
-  </div>
+
+    <!-- UTILIDAD 4: GASTOS -->
+    <section id="screen-gastos" class="screen">
+      <div class="panel-card">
+        <div class="panel-head">
+          <h2>Gastos</h2>
+          <button class="mini-btn dark" onclick="openScreen('portada')">← Portada</button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="expConcept">Concepto</label>
+            <input type="text" id="expConcept" placeholder="Ej. Pasaje, bolsas, envío" />
+          </div>
+          <div>
+            <label for="expAmount">Monto</label>
+            <input type="number" id="expAmount" min="0.01" step="0.01" placeholder="0.00" />
+          </div>
+        </div>
+
+        <button class="btn btn-red" onclick="addExpense()">Guardar gasto</button>
+        <div class="msg" id="expMsg"></div>
+
+        <h3>Gastos de hoy</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Hora</th>
+              <th>Concepto</th>
+              <th>Monto</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="expensesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- UTILIDAD 5: HISTORIAL -->
+    <section id="screen-historial" class="screen">
+      <div class="panel-card">
+        <div class="panel-head">
+          <h2>Historial</h2>
+          <button class="mini-btn dark" onclick="openScreen('portada')">← Portada</button>
+        </div>
+
+        <h3>Ventas y cobros de hoy</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Hora</th>
+              <th>Detalle</th>
+              <th>Cant.</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody id="salesBody"></tbody>
+        </table>
+
+        <h3>Gastos de hoy</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Hora</th>
+              <th>Concepto</th>
+              <th>Monto</th>
+            </tr>
+          </thead>
+          <tbody id="expensesHistBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
 
   <script>
-    const STORAGE_KEY = 'redcard_tienda_v1';
+    const STORAGE_KEY = 'redcard_portada_v1';
+
+    const FOLDERS = [
+      'Franelas de fútbol',
+      'Franelas de béisbol',
+      'Chemises',
+      'Baggys',
+      'Chores',
+      'Cortaviento',
+      'Otras prendas'
+    ];
 
     const defaultData = {
       items: [],
@@ -499,20 +849,34 @@
 
     let state = loadState();
     let cart = [];
+    let currentFolderFilter = 'TODAS';
 
-    function isStorageAvailable() {
+    function normFolder(raw) {
+      if (!raw) return 'Otras prendas';
+      const s = String(raw).trim().toLowerCase();
+      const hit = FOLDERS.find(f => f.toLowerCase() === s);
+      if (hit) return hit;
+      if (s.includes('futbol') || s.includes('fútbol')) return 'Franelas de fútbol';
+      if (s.includes('beisbol') || s.includes('béisbol')) return 'Franelas de béisbol';
+      if (s.includes('chemis')) return 'Chemises';
+      if (s.includes('baggy')) return 'Baggys';
+      if (s.includes('chore') || s.includes('short')) return 'Chores';
+      if (s.includes('cortaviento') || s.includes('corta viento')) return 'Cortaviento';
+      return 'Otras prendas';
+    }
+
+    function canStore() {
       try {
-        const testKey = '__redcard_test__';
-        localStorage.setItem(testKey, '1');
-        localStorage.removeItem(testKey);
+        localStorage.setItem('__rc_ok__', '1');
+        localStorage.removeItem('__rc_ok__');
         return true;
       } catch {
         return false;
       }
     }
 
-    if (!isStorageAvailable()) {
-      document.getElementById('storageWarning').style.display = 'block';
+    if (!canStore()) {
+      document.getElementById('storageAlert').style.display = 'block';
     }
 
     function cloneDefault() {
@@ -523,15 +887,16 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return cloneDefault();
-        const parsed = JSON.parse(raw);
+        const p = JSON.parse(raw);
         return {
-          items: Array.isArray(parsed.items) ? parsed.items.map(i => ({
+          items: Array.isArray(p.items) ? p.items.map(i => ({
             ...i,
-            version: i.version !== undefined ? i.version : (i.color || '')
+            folder: normFolder(i.folder),
+            version: i.version !== undefined ? i.version : ''
           })) : [],
-          sales: Array.isArray(parsed.sales) ? parsed.sales : [],
-          debts: Array.isArray(parsed.debts) ? parsed.debts : [],
-          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+          sales: Array.isArray(p.sales) ? p.sales : [],
+          debts: Array.isArray(p.debts) ? p.debts : [],
+          expenses: Array.isArray(p.expenses) ? p.expenses : []
         };
       } catch {
         return cloneDefault();
@@ -541,172 +906,250 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        document.getElementById('storageWarning').style.display = 'none';
+        document.getElementById('storageAlert').style.display = 'none';
       } catch {
-        document.getElementById('storageWarning').style.display = 'block';
+        document.getElementById('storageAlert').style.display = 'block';
       }
-      renderAll();
+      renderAll(true);
     }
 
     function todayISO() {
       return new Date().toISOString().slice(0, 10);
     }
 
-    function nowTime() {
+    function nowHM() {
       return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
 
-    function fmtMoney(n) {
+    function money(n) {
       return '$' + Number(n || 0).toFixed(2);
     }
 
-    function formatItemDescriptor(item) {
-      const ver = (item.version || '').trim();
-      return ver ? `Talla ${item.size} · ${ver}` : `Talla ${item.size}`;
+    function variantText(item) {
+      const v = (item.version || '').trim();
+      return v ? `Talla ${item.size} · ${v}` : `Talla ${item.size}`;
     }
 
-    function formatItemShort(item) {
-      const ver = (item.version || '').trim();
-      return ver ? `${item.size}/${ver}` : `${item.size}`;
+    function shortText(item) {
+      const v = (item.version || '').trim();
+      return v ? `${item.name} (${item.size}/${v})` : `${item.name} (${item.size})`;
     }
 
-    function switchTab(tabName, btn) {
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + tabName).classList.add('active');
-      btn.classList.add('active');
+    function openScreen(name) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-pill').forEach(p => {
+        if (p.id && p.id.startsWith('nav-')) p.classList.remove('active');
+      });
+
+      const target = document.getElementById('screen-' + name);
+      target.classList.remove('active');
+      void target.offsetWidth;
+      target.classList.add('active');
+
+      const activeBtn = document.getElementById('nav-' + name);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      if (name === 'portada') renderPortada(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function renderStats() {
+    function bumpEl(el) {
+      el.classList.remove('bump');
+      void el.offsetWidth;
+      el.classList.add('bump');
+    }
+
+    function renderPortada(animate = false) {
       const today = todayISO();
-      const todaySales = state.sales.filter(s => s.date === today);
-      const todayExpenses = state.expenses.filter(e => e.date === today);
+      const salesToday = state.sales.filter(s => s.date === today);
+      const expToday = state.expenses.filter(e => e.date === today);
 
-      const incomeToday = todaySales.reduce((acc, s) => acc + s.total, 0);
-      const grossProfitToday = todaySales.reduce((acc, s) => acc + s.profit, 0);
-      const expensesToday = todayExpenses.reduce((acc, e) => acc + e.amount, 0);
-      const netProfitToday = grossProfitToday - expensesToday;
+      const ingreso = salesToday.reduce((a, b) => a + b.total, 0);
+      const gananciaBruta = salesToday.reduce((a, b) => a + b.profit, 0);
+      const gasto = expToday.reduce((a, b) => a + b.amount, 0);
+      const ganancia = gananciaBruta - gasto;
 
-      const totalDebts = state.debts
-        .filter(d => !d.paid)
-        .reduce((acc, d) => acc + d.amount, 0);
-      const lowStockCount = state.items.filter(i => i.stock <= 2).length;
+      const elIn = document.getElementById('valIngreso');
+      const elOut = document.getElementById('valGasto');
+      const elGain = document.getElementById('valGanancia');
 
-      document.getElementById('statToday').textContent = fmtMoney(incomeToday);
-      document.getElementById('statExpenses').textContent = fmtMoney(expensesToday);
-      document.getElementById('statProfit').textContent = fmtMoney(netProfitToday);
-      document.getElementById('statDebts').textContent = fmtMoney(totalDebts);
-      document.getElementById('statLow').textContent = lowStockCount;
-      document.getElementById('todayLabel').textContent = 'Hoy: ' + new Date().toLocaleDateString('es-VE', {
+      elIn.textContent = money(ingreso);
+      elOut.textContent = money(gasto);
+      elGain.textContent = money(ganancia);
+      elGain.className = 'balance-amount' + (ganancia < 0 ? ' negativo' : '');
+
+      if (animate) {
+        bumpEl(elIn);
+        bumpEl(elOut);
+        bumpEl(elGain);
+      }
+
+      document.getElementById('todayText').textContent = new Date().toLocaleDateString('es-VE', {
         weekday: 'long', day: 'numeric', month: 'short'
       });
     }
 
-    function renderSaleSelect() {
-      const sel = document.getElementById('saleItem');
-      const currentVal = sel.value;
-      sel.innerHTML = '';
-
-      // Solo muestra prendas con stock disponible (> 0)
-      const availableItems = state.items.filter(i => i.stock > 0);
-
-      if (availableItems.length === 0) {
-        const opt = document.createElement('option');
-        opt.textContent = state.items.length === 0
-          ? 'Agrega prendas primero en "Red Card"'
-          : 'Sin stock disponible (reponer en "Red Card")';
-        opt.value = '';
-        sel.appendChild(opt);
-      } else {
-        availableItems.forEach(item => {
+    function initFolderSelect() {
+      const sel = document.getElementById('itemFolder');
+      if (sel.options.length === 0) {
+        FOLDERS.forEach(f => {
           const opt = document.createElement('option');
-          opt.value = item.id;
-          opt.textContent = `${item.name} — ${formatItemDescriptor(item)} [${item.stock} disp. · ${fmtMoney(item.price)}]`;
+          opt.value = f;
+          opt.textContent = f;
           sel.appendChild(opt);
         });
-        if (availableItems.some(i => i.id === currentVal)) {
-          sel.value = currentVal;
-        }
+      }
+    }
+
+    function renderSaleFlow() {
+      const fSel = document.getElementById('saleFolder');
+      const prevF = fSel.value;
+      fSel.innerHTML = '';
+
+      FOLDERS.forEach(f => {
+        const c = state.items.filter(i => i.folder === f && i.stock > 0).length;
+        const opt = document.createElement('option');
+        opt.value = f;
+        opt.textContent = c > 0 ? `${f} (${c})` : f;
+        fSel.appendChild(opt);
+      });
+
+      if (FOLDERS.includes(prevF)) {
+        fSel.value = prevF;
+      } else {
+        const first = FOLDERS.find(f => state.items.some(i => i.folder === f && i.stock > 0));
+        if (first) fSel.value = first;
+      }
+
+      onFolderChange();
+    }
+
+    function onFolderChange() {
+      const f = document.getElementById('saleFolder').value;
+      const tSel = document.getElementById('saleTeam');
+      const prevT = tSel.value;
+      tSel.innerHTML = '';
+
+      const teams = [...new Set(state.items.filter(i => i.folder === f && i.stock > 0).map(i => i.name))];
+      if (teams.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Sin stock en carpeta';
+        tSel.appendChild(opt);
+      } else {
+        teams.forEach(t => {
+          const opt = document.createElement('option');
+          opt.value = t;
+          opt.textContent = t;
+          tSel.appendChild(opt);
+        });
+        if (teams.includes(prevT)) tSel.value = prevT;
+      }
+      onTeamChange();
+    }
+
+    function onTeamChange() {
+      const f = document.getElementById('saleFolder').value;
+      const t = document.getElementById('saleTeam').value;
+      const iSel = document.getElementById('saleItem');
+      const prevI = iSel.value;
+      iSel.innerHTML = '';
+
+      const matches = state.items.filter(i => i.folder === f && i.name === t && i.stock > 0);
+      if (matches.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Sin tallas disponibles';
+        iSel.appendChild(opt);
+      } else {
+        matches.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = item.id;
+          opt.textContent = `${variantText(item)} — ${item.stock} disp. (${money(item.price)})`;
+          iSel.appendChild(opt);
+        });
+        if (matches.some(m => m.id === prevI)) iSel.value = prevI;
       }
     }
 
     function addToCart() {
       const msg = document.getElementById('saleMsg');
+      msg.className = 'msg';
       msg.textContent = '';
+
       const id = document.getElementById('saleItem').value;
       const qty = parseInt(document.getElementById('saleQty').value || '0', 10);
       const item = state.items.find(i => i.id === id);
 
       if (!item || item.stock <= 0 || qty <= 0) {
-        msg.textContent = 'Elige una prenda con stock disponible y una cantidad válida.';
+        msg.className = 'msg err';
+        msg.textContent = 'Elige carpeta, equipo/producto y talla disponible.';
         return;
       }
 
-      const alreadyInCart = cart.find(c => c.itemId === item.id);
-      const currentQty = alreadyInCart ? alreadyInCart.qty : 0;
-
-      if (currentQty + qty > item.stock) {
-        msg.textContent = `No hay suficiente stock (disponible: ${item.stock}).`;
+      const existing = cart.find(c => c.itemId === item.id);
+      const inCart = existing ? existing.qty : 0;
+      if (inCart + qty > item.stock) {
+        msg.className = 'msg err';
+        msg.textContent = `Solo quedan ${item.stock} en stock.`;
         return;
       }
 
-      if (alreadyInCart) {
-        alreadyInCart.qty += qty;
-      } else {
-        cart.push({
-          itemId: item.id,
-          name: item.name,
-          size: item.size,
-          version: item.version || '',
-          price: item.price,
-          cost: item.cost,
-          qty
-        });
-      }
+      if (existing) existing.qty += qty;
+      else cart.push({
+        itemId: item.id,
+        name: item.name,
+        size: item.size,
+        version: item.version || '',
+        price: item.price,
+        cost: item.cost,
+        qty
+      });
 
       document.getElementById('saleQty').value = 1;
       renderCart();
     }
 
-    function removeFromCart(index) {
-      cart.splice(index, 1);
+    function removeCart(idx) {
+      cart.splice(idx, 1);
       renderCart();
     }
 
     function renderCart() {
       const box = document.getElementById('cartList');
       if (cart.length === 0) {
-        box.innerHTML = 'Aún no has agregado prendas.';
+        box.innerHTML = 'Sin prendas agregadas.';
         document.getElementById('cartTotal').textContent = '$0.00';
-        document.getElementById('cartProfitHint').textContent = '';
+        document.getElementById('cartGain').textContent = '';
         return;
       }
 
       box.innerHTML = '';
       let total = 0;
-      let profit = 0;
+      let gain = 0;
 
       cart.forEach((c, idx) => {
-        const lineTotal = c.price * c.qty;
-        const lineProfit = (c.price - c.cost) * c.qty;
-        total += lineTotal;
-        profit += lineProfit;
+        const sub = c.price * c.qty;
+        const g = (c.price - c.cost) * c.qty;
+        total += sub;
+        gain += g;
 
         const row = document.createElement('div');
         row.className = 'cart-item';
         row.innerHTML = `
-          <span><strong>${c.qty}x</strong> ${c.name} (${formatItemShort(c)}) — ${fmtMoney(lineTotal)}</span>
-          <button class="btn-outline" onclick="removeFromCart(${idx})">Quitar</button>
+          <span><strong>${c.qty}x</strong> ${shortText(c)} — <strong>${money(sub)}</strong></span>
+          <button class="mini-btn del" onclick="removeCart(${idx})">Quitar</button>
         `;
         box.appendChild(row);
       });
 
-      document.getElementById('cartTotal').textContent = fmtMoney(total);
-      document.getElementById('cartProfitHint').textContent = `Ganancia de venta: ${fmtMoney(profit)}`;
+      document.getElementById('cartTotal').textContent = money(total);
+      document.getElementById('cartGain').textContent = `Ganancia: ${money(gain)}`;
     }
 
-    function checkoutCart() {
+    function saveSale() {
       const msg = document.getElementById('saleMsg');
+      msg.className = 'msg';
       msg.textContent = '';
 
       if (cart.length === 0) {
@@ -724,87 +1167,94 @@
             qty
           });
         } else {
+          msg.className = 'msg err';
           msg.textContent = 'Agrega al menos una prenda con stock disponible.';
           return;
         }
       }
 
-      let totalSale = 0;
-      let profitSale = 0;
-      let totalUnits = 0;
-      const summaryParts = [];
+      let total = 0;
+      let profit = 0;
+      let units = 0;
+      const parts = [];
 
       for (const c of cart) {
         const item = state.items.find(i => i.id === c.itemId);
         if (!item || c.qty > item.stock) {
+          msg.className = 'msg err';
           msg.textContent = `Revisa el stock de ${c.name}.`;
           return;
         }
         item.stock -= c.qty;
-        totalSale += c.price * c.qty;
-        profitSale += (c.price - c.cost) * c.qty;
-        totalUnits += c.qty;
-        summaryParts.push(`${c.qty}x ${c.name} (${formatItemShort(c)})`);
+        total += c.price * c.qty;
+        profit += (c.price - c.cost) * c.qty;
+        units += c.qty;
+        parts.push(`${c.qty}x ${shortText(c)}`);
       }
 
       state.sales.unshift({
         id: String(Date.now()),
         date: todayISO(),
-        time: nowTime(),
-        label: summaryParts.join(', '),
-        qty: totalUnits,
-        total: totalSale,
-        profit: profitSale
+        time: nowHM(),
+        label: parts.join(', '),
+        qty: units,
+        total,
+        profit
       });
 
       cart = [];
       document.getElementById('saleQty').value = 1;
       saveState();
       renderCart();
-      msg.textContent = `Venta guardada por ${fmtMoney(totalSale)}.`;
+      msg.textContent = `Venta guardada (${money(total)}).`;
     }
 
-    function upsertItemData({ name, size, version, cost, price, stock }) {
-      const cleanName = (name || '').trim();
-      const cleanSize = (size || 'Única').trim();
-      const cleanVersion = (version || '').trim();
-      const numCost = Number(cost) || 0;
-      const numPrice = Number(price) || 0;
-      const numStock = Math.max(0, parseInt(stock || '0', 10));
+    function upsertProduct({ folder, name, size, version, cost, price, stock }) {
+      const f = normFolder(folder);
+      const n = (name || '').trim();
+      const s = (size || 'Única').trim();
+      const v = (version || '').trim();
+      const c = Number(cost) || 0;
+      const p = Number(price) || 0;
+      const q = Math.max(0, parseInt(stock || '0', 10));
 
-      if (!cleanName || numPrice <= 0) return null;
+      if (!n || p <= 0) return null;
 
-      const existing = state.items.find(
-        i => i.name.toLowerCase() === cleanName.toLowerCase() &&
-             i.size.toLowerCase() === cleanSize.toLowerCase() &&
-             (i.version || '').toLowerCase() === cleanVersion.toLowerCase()
+      const found = state.items.find(
+        i => i.folder === f &&
+             i.name.toLowerCase() === n.toLowerCase() &&
+             i.size.toLowerCase() === s.toLowerCase() &&
+             (i.version || '').toLowerCase() === v.toLowerCase()
       );
 
-      if (existing) {
-        existing.stock += numStock;
-        if (numCost > 0) existing.cost = numCost;
-        existing.price = numPrice;
-        return { action: 'updated', item: existing };
-      } else {
-        const newItem = {
-          id: String(Date.now() + Math.random()),
-          name: cleanName,
-          size: cleanSize,
-          version: cleanVersion,
-          cost: numCost,
-          price: numPrice,
-          stock: numStock
-        };
-        state.items.push(newItem);
-        return { action: 'added', item: newItem };
+      if (found) {
+        found.stock += q;
+        if (c > 0) found.cost = c;
+        found.price = p;
+        return { mode: 'updated', item: found };
       }
+
+      const item = {
+        id: String(Date.now() + Math.random()),
+        folder: f,
+        name: n,
+        size: s,
+        version: v,
+        cost: c,
+        price: p,
+        stock: q
+      };
+      state.items.push(item);
+      return { mode: 'created', item };
     }
 
-    function addOrUpdateItem() {
+    function saveItem() {
       const msg = document.getElementById('stockMsg');
+      msg.className = 'msg';
       msg.textContent = '';
 
-      const res = upsertItemData({
+      const res = upsertProduct({
+        folder: document.getElementById('itemFolder').value,
         name: document.getElementById('itemName').value,
         size: document.getElementById('itemSize').value,
         version: document.getElementById('itemVersion').value,
@@ -814,7 +1264,8 @@
       });
 
       if (!res) {
-        msg.textContent = 'Completa prenda y un precio de venta mayor a 0.';
+        msg.className = 'msg err';
+        msg.textContent = 'Completa equipo/producto y precio mayor a 0.';
         return;
       }
 
@@ -822,96 +1273,188 @@
       document.getElementById('itemVersion').value = '';
       document.getElementById('itemQty').value = '1';
       saveState();
-      msg.textContent = res.action === 'updated'
-        ? `Stock actualizado para ${res.item.name}.`
-        : `Prenda "${res.item.name}" guardada.`;
+      msg.textContent = `Guardado en ${res.item.folder}: ${res.item.name}.`;
     }
 
-    function bulkImportItems() {
+    function importBulk() {
       const msg = document.getElementById('stockMsg');
-      const raw = document.getElementById('bulkInput').value;
-      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+      msg.className = 'msg';
+      const fallbackF = document.getElementById('itemFolder').value;
+      const lines = document.getElementById('bulkText').value.split('\n').map(l => l.trim()).filter(Boolean);
 
       if (lines.length === 0) {
-        msg.textContent = 'Pega al menos una línea para cargar.';
+        msg.className = 'msg err';
+        msg.textContent = 'Pega al menos una línea.';
         return;
       }
 
       let count = 0;
       for (const line of lines) {
-        const parts = line.split(',').map(p => p.trim());
-        if (parts.length < 5) continue;
-        const [name, size, version, cost, price, stock = '1'] = parts;
-        const res = upsertItemData({ name, size, version, cost, price, stock });
-        if (res) count++;
+        const p = line.split(',').map(x => x.trim());
+        let folder = fallbackF;
+        let name, size, version, cost, price, stock;
+
+        if (p.length >= 7) [folder, name, size, version, cost, price, stock = '1'] = p;
+        else if (p.length === 6) [name, size, version, cost, price, stock = '1'] = p;
+        else continue;
+
+        if (upsertProduct({ folder, name, size, version, cost, price, stock })) count++;
       }
 
       if (count === 0) {
-        msg.textContent = 'Revisa el formato: Prenda, Talla, Versión, Costo, Precio, Stock';
+        msg.className = 'msg err';
+        msg.textContent = 'Revisa el formato de las líneas.';
         return;
       }
 
-      document.getElementById('bulkInput').value = '';
+      document.getElementById('bulkText').value = '';
       saveState();
-      msg.textContent = `Se procesaron ${count} prenda(s) de la lista.`;
+      msg.textContent = `Se cargaron ${count} producto(s).`;
     }
 
-    function restock(id, delta) {
+    function adjustStock(id, delta) {
       const item = state.items.find(i => i.id === id);
       if (!item) return;
       item.stock = Math.max(0, item.stock + delta);
       saveState();
     }
 
-    function deleteItem(id) {
+    function removeItem(id) {
       const item = state.items.find(i => i.id === id);
       if (!item) return;
-      const ok = confirm(`¿Borrar "${item.name}" (${formatItemDescriptor(item)}) de Red Card?`);
-      if (!ok) return;
-
+      if (!confirm(`¿Borrar "${item.name}" (${variantText(item)})?`)) return;
       state.items = state.items.filter(i => i.id !== id);
       cart = cart.filter(c => c.itemId !== id);
       saveState();
       renderCart();
-      document.getElementById('stockMsg').textContent = `Se borró "${item.name}".`;
+    }
+
+    function renderFolders() {
+      const pills = document.getElementById('folderPills');
+      const listBox = document.getElementById('folderList');
+      pills.innerHTML = '';
+      listBox.innerHTML = '';
+
+      const allBtn = document.createElement('button');
+      allBtn.className = 'f-pill' + (currentFolderFilter === 'TODAS' ? ' active' : '');
+      allBtn.textContent = `Todas (${state.items.length})`;
+      allBtn.onclick = () => { currentFolderFilter = 'TODAS'; renderFolders(); };
+      pills.appendChild(allBtn);
+
+      FOLDERS.forEach(f => {
+        const n = state.items.filter(i => i.folder === f).length;
+        const btn = document.createElement('button');
+        btn.className = 'f-pill' + (currentFolderFilter === f ? ' active' : '');
+        btn.textContent = `${f} (${n})`;
+        btn.onclick = () => { currentFolderFilter = f; renderFolders(); };
+        pills.appendChild(btn);
+      });
+
+      const targetFolders = currentFolderFilter === 'TODAS' ? FOLDERS : [currentFolderFilter];
+
+      targetFolders.forEach(f => {
+        const items = state.items.filter(i => i.folder === f);
+        if (currentFolderFilter === 'TODAS' && items.length === 0) return;
+
+        const box = document.createElement('div');
+        box.className = 'folder-box';
+
+        let rows = '';
+        if (items.length === 0) {
+          rows = `<tr><td colspan="5" class="muted">Carpeta vacía.</td></tr>`;
+        } else {
+          items.forEach(item => {
+            const low = item.stock <= 2 ? 'red-txt' : '';
+            const stText = item.stock === 0 ? '0 (Agotado)' : item.stock;
+            rows += `
+              <tr>
+                <td><strong>${item.name}</strong></td>
+                <td>${variantText(item)}</td>
+                <td>${money(item.price)}</td>
+                <td class="${low}">${stText}</td>
+                <td>
+                  <div class="actions-row">
+                    <button class="mini-btn" onclick="adjustStock('${item.id}', 1)">+1</button>
+                    <button class="mini-btn" onclick="adjustStock('${item.id}', 5)">+5</button>
+                    <button class="mini-btn del" onclick="removeItem('${item.id}')">Borrar</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          });
+        }
+
+        box.innerHTML = `
+          <div class="folder-title-bar">
+            <strong>${f}</strong>
+            <span class="f-count">${items.length}</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Equipo / Producto</th>
+                <th>Talla / Versión</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+        listBox.appendChild(box);
+      });
+
+      if (listBox.innerHTML === '') {
+        listBox.innerHTML = '<div class="muted">Aún no hay productos registrados.</div>';
+      }
     }
 
     function addExpense() {
-      const msg = document.getElementById('expenseMsg');
+      const msg = document.getElementById('expMsg');
+      msg.className = 'msg';
       msg.textContent = '';
 
-      const concept = document.getElementById('expenseConcept').value.trim();
-      const amount = parseFloat(document.getElementById('expenseAmount').value || '0');
+      const concept = document.getElementById('expConcept').value.trim();
+      const amount = parseFloat(document.getElementById('expAmount').value || '0');
 
       if (!concept || amount <= 0) {
-        msg.textContent = 'Escribe un concepto y un monto mayor a 0.';
+        msg.className = 'msg err';
+        msg.textContent = 'Escribe concepto y monto mayor a 0.';
         return;
       }
 
       state.expenses.unshift({
         id: String(Date.now()),
         date: todayISO(),
-        time: nowTime(),
+        time: nowHM(),
         concept,
         amount
       });
 
-      document.getElementById('expenseConcept').value = '';
-      document.getElementById('expenseAmount').value = '';
+      document.getElementById('expConcept').value = '';
+      document.getElementById('expAmount').value = '';
       saveState();
-      msg.textContent = `Gasto anotado: ${concept} (${fmtMoney(amount)}).`;
+      msg.textContent = `Gasto guardado (${money(amount)}).`;
+    }
+
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(e => e.id !== id);
+      saveState();
     }
 
     function addDebt() {
       const msg = document.getElementById('debtMsg');
+      msg.className = 'msg';
       msg.textContent = '';
 
       const debtor = document.getElementById('debtorName').value.trim();
       const amount = parseFloat(document.getElementById('debtAmount').value || '0');
-      const profit = parseFloat(document.getElementById('debtProfit').value || '0');
+      const profit = parseFloat(document.getElementById('debtGain').value || '0');
       const note = document.getElementById('debtNote').value.trim();
 
       if (!debtor || amount <= 0) {
+        msg.className = 'msg err';
         msg.textContent = 'Escribe quién debe y un monto mayor a 0.';
         return;
       }
@@ -927,125 +1470,90 @@
 
       document.getElementById('debtorName').value = '';
       document.getElementById('debtAmount').value = '';
-      document.getElementById('debtProfit').value = '';
+      document.getElementById('debtGain').value = '';
       document.getElementById('debtNote').value = '';
       saveState();
-      msg.textContent = `Anotado lo que debe ${debtor} (${fmtMoney(amount)}).`;
+      msg.textContent = `Deuda anotada para ${debtor}.`;
     }
 
-    function markDebtPaid(id) {
-      const debt = state.debts.find(d => d.id === id);
-      if (!debt || debt.paid) return;
-
-      debt.paid = true;
+    function markPaid(id) {
+      const d = state.debts.find(x => x.id === id);
+      if (!d || d.paid) return;
+      d.paid = true;
       state.sales.unshift({
         id: String(Date.now()),
         date: todayISO(),
-        time: nowTime(),
-        label: `Cobro deuda: ${debt.debtor}${debt.note ? ' (' + debt.note + ')' : ''}`,
+        time: nowHM(),
+        label: `Cobro deuda: ${d.debtor}${d.note ? ' (' + d.note + ')' : ''}`,
         qty: 1,
-        total: debt.amount,
-        profit: debt.profit || 0
+        total: d.amount,
+        profit: d.profit || 0
       });
-
       saveState();
     }
 
-    function renderStockTable() {
-      const tbody = document.getElementById('stockTable');
-      tbody.innerHTML = '';
-
-      if (state.items.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="sub">No hay prendas guardadas en Red Card.</td></tr>';
-        return;
-      }
-
-      state.items.forEach(item => {
-        const tr = document.createElement('tr');
-        const stockClass = item.stock <= 2 ? 'low-stock' : '';
-        const stockText = item.stock === 0 ? '0 (Agotado)' : item.stock;
-        const verText = (item.version || '').trim();
-        const detailCol = verText ? `${item.size} · ${verText}` : item.size;
-
-        tr.innerHTML = `
-          <td><strong>${item.name}</strong></td>
-          <td>${detailCol}</td>
-          <td>${fmtMoney(item.price)}</td>
-          <td class="${stockClass}">${stockText}</td>
-          <td>
-            <div class="action-group">
-              <button class="btn-outline" onclick="restock('${item.id}', 1)">+1</button>
-              <button class="btn-outline" onclick="restock('${item.id}', 5)">+5</button>
-              <button class="btn-danger" onclick="deleteItem('${item.id}')">Borrar</button>
-            </div>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function renderDebtsTable() {
-      const tbody = document.getElementById('debtsTable');
+    function renderDebts() {
+      const tbody = document.getElementById('debtsBody');
       tbody.innerHTML = '';
       const pending = state.debts.filter(d => !d.paid);
 
       if (pending.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="3" class="sub">No hay deudas pendientes por cobrar.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="3" class="muted">Sin deudas pendientes.</td></tr>';
         return;
       }
 
       pending.forEach(d => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><strong>${d.debtor}</strong>${d.note ? '<div class="sub">' + d.note + '</div>' : ''}</td>
-          <td><strong>${fmtMoney(d.amount)}</strong></td>
-          <td><button class="btn-outline" onclick="markDebtPaid('${d.id}')">Cobrado</button></td>
+          <td><strong>${d.debtor}</strong>${d.note ? '<div class="muted">' + d.note + '</div>' : ''}</td>
+          <td><strong>${money(d.amount)}</strong></td>
+          <td><button class="mini-btn dark" onclick="markPaid('${d.id}')">Cobrado</button></td>
         `;
         tbody.appendChild(tr);
       });
     }
 
-    function renderSalesTable() {
-      const tbody = document.getElementById('salesTable');
-      tbody.innerHTML = '';
-      const todaySales = state.sales.filter(s => s.date === todayISO());
+    function renderLists() {
+      const sBody = document.getElementById('salesBody');
+      const eBody = document.getElementById('expensesBody');
+      const ehBody = document.getElementById('expensesHistBody');
 
-      if (todaySales.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="sub">Aún no hay ventas hoy.</td></tr>';
-        return;
+      sBody.innerHTML = '';
+      eBody.innerHTML = '';
+      ehBody.innerHTML = '';
+
+      const todayS = state.sales.filter(s => s.date === todayISO());
+      const todayE = state.expenses.filter(e => e.date === todayISO());
+
+      if (todayS.length === 0) {
+        sBody.innerHTML = '<tr><td colspan="4" class="muted">Sin ventas hoy.</td></tr>';
+      } else {
+        todayS.forEach(s => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${s.time}</td><td>${s.label}</td><td>${s.qty}</td><td><strong>${money(s.total)}</strong></td>`;
+          sBody.appendChild(tr);
+        });
       }
 
-      todaySales.forEach(s => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${s.time}</td>
-          <td>${s.label}</td>
-          <td>${s.qty}</td>
-          <td><strong>${fmtMoney(s.total)}</strong></td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
+      if (todayE.length === 0) {
+        eBody.innerHTML = '<tr><td colspan="4" class="muted">Sin gastos hoy.</td></tr>';
+        ehBody.innerHTML = '<tr><td colspan="3" class="muted">Sin gastos hoy.</td></tr>';
+      } else {
+        todayE.forEach(e => {
+          const r1 = document.createElement('tr');
+          r1.innerHTML = `
+            <td>${e.time}</td>
+            <td>${e.concept}</td>
+            <td><span class="red-txt">${money(e.amount)}</span></td>
+            <td><button class="mini-btn del" onclick="deleteExpense('${e.id}')">Borrar</button></td>
+          `;
+          eBody.appendChild(r1);
 
-    function renderExpensesTable() {
-      const tbody = document.getElementById('expensesTable');
-      tbody.innerHTML = '';
-      const todayExpenses = state.expenses.filter(e => e.date === todayISO());
-
-      if (todayExpenses.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="3" class="sub">Sin gastos anotados hoy.</td></tr>';
-        return;
+          const r2 = document.createElement('tr');
+          r2.innerHTML = `<td>${e.time}</td><td>${e.concept}</td><td><span class="red-txt">${money(e.amount)}</span></td>`;
+          ehBody.appendChild(r2);
+        });
       }
-
-      todayExpenses.forEach(e => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${e.time}</td>
-          <td>${e.concept}</td>
-          <td><strong class="low-stock">${fmtMoney(e.amount)}</strong></td>
-        `;
-        tbody.appendChild(tr);
-      });
     }
 
     function exportData() {
@@ -1064,21 +1572,22 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const parsed = JSON.parse(reader.result);
-          if (Array.isArray(parsed.items) && Array.isArray(parsed.sales)) {
+          const p = JSON.parse(reader.result);
+          if (Array.isArray(p.items) && Array.isArray(p.sales)) {
             state = {
-              items: parsed.items.map(i => ({
+              items: p.items.map(i => ({
                 ...i,
-                version: i.version !== undefined ? i.version : (i.color || '')
+                folder: normFolder(i.folder),
+                version: i.version !== undefined ? i.version : ''
               })),
-              sales: parsed.sales,
-              debts: Array.isArray(parsed.debts) ? parsed.debts : [],
-              expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+              sales: p.sales,
+              debts: Array.isArray(p.debts) ? p.debts : [],
+              expenses: Array.isArray(p.expenses) ? p.expenses : []
             };
             saveState();
-            alert('Copia recuperada correctamente.');
+            alert('Copia recuperada.');
           } else {
-            alert('El archivo no tiene el formato esperado.');
+            alert('Archivo no válido.');
           }
         } catch {
           alert('No se pudo leer el archivo.');
@@ -1088,16 +1597,16 @@
       event.target.value = '';
     }
 
-    function renderAll() {
-      renderStats();
-      renderSaleSelect();
-      renderStockTable();
-      renderDebtsTable();
-      renderSalesTable();
-      renderExpensesTable();
+    function renderAll(animate = false) {
+      initFolderSelect();
+      renderPortada(animate);
+      renderSaleFlow();
+      renderFolders();
+      renderDebts();
+      renderLists();
     }
 
-    renderAll();
+    renderAll(false);
     renderCart();
   </script>
 </body>
