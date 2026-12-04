@@ -30,7 +30,6 @@
       min-height: 100vh;
     }
 
-    /* Barra superior con todas las opciones arriba del todo */
     .top-nav {
       position: sticky;
       top: 0;
@@ -98,9 +97,9 @@
       background: #18181b;
       color: #ffffff;
       border: 1px solid #3f3f46;
-      padding: 8px 12px;
+      padding: 8px 11px;
       border-radius: 8px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 800;
       cursor: pointer;
       transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.15s var(--ease);
@@ -133,9 +132,9 @@
     }
 
     .container {
-      max-width: 860px;
+      max-width: 920px;
       margin: 0 auto;
-      padding: 24px 16px 50px;
+      padding: 24px 16px 54px;
     }
 
     .alert-box {
@@ -152,7 +151,6 @@
       animation: fadeSlide 0.3s var(--ease) both;
     }
 
-    /* Cada página se muestra por separado */
     .screen {
       display: none;
     }
@@ -162,7 +160,7 @@
       animation: screenEnter 0.32s var(--ease) both;
     }
 
-    /* Portada: recuadro principal solo con Ingreso, Gasto y Ganancia */
+    /* Portada */
     .portada-frame {
       background: var(--ink);
       color: #ffffff;
@@ -271,7 +269,6 @@
       animation: valueBump 0.35s var(--ease);
     }
 
-    /* Secciones interiores */
     .panel-card {
       background: var(--card);
       border: 1px solid var(--line);
@@ -387,6 +384,10 @@
 
     .mini-btn:hover { background: #f4f4f5; transform: translateY(-1px); }
     .mini-btn.dark { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+    .mini-btn.price-btn { background: var(--red-bg); color: var(--ink); border-color: var(--red-border); }
+    .mini-btn.price-btn:hover { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+    .mini-btn.bulk-folder-btn { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+    .mini-btn.bulk-folder-btn:hover { background: var(--red); border-color: var(--red); }
     .mini-btn.del { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
     .mini-btn.del:hover { background: var(--red); color: #ffffff; }
 
@@ -418,8 +419,8 @@
     .folder-box {
       border: 1px solid var(--line);
       border-radius: 14px;
-      padding: 14px;
-      margin-top: 12px;
+      padding: 16px;
+      margin-top: 14px;
       background: #ffffff;
       animation: screenEnter 0.25s var(--ease) both;
     }
@@ -428,9 +429,23 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 8px;
-      margin-bottom: 8px;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
       border-bottom: 2px solid var(--ink);
+      flex-wrap: wrap;
+    }
+
+    .folder-name-txt {
+      font-size: 1.05rem;
+      font-weight: 900;
+    }
+
+    .folder-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .f-count {
@@ -438,8 +453,85 @@
       color: #ffffff;
       font-size: 0.76rem;
       font-weight: 800;
-      padding: 2px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
+    }
+
+    /* Editor manual de precios por carpeta */
+    .manual-folder-editor {
+      display: none;
+      margin-bottom: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--ink);
+      background: #fafafa;
+      animation: screenEnter 0.22s var(--ease) both;
+    }
+
+    .manual-folder-editor.open {
+      display: block;
+    }
+
+    .manual-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--line);
+      flex-wrap: wrap;
+    }
+
+    .manual-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .manual-price-input {
+      width: 120px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--ink);
+      background: #ffffff;
+      font-weight: 800;
+    }
+
+    .folder-totals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .folder-metric {
+      background: #fafafa;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .folder-metric.gain {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+      border-left: 4px solid var(--red);
+    }
+
+    .folder-metric-lbl {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .folder-metric.gain .folder-metric-lbl {
+      color: #fca5a5;
+    }
+
+    .folder-metric-val {
+      font-size: 1.25rem;
+      font-weight: 900;
+      margin-top: 4px;
     }
 
     .cart-box {
@@ -549,7 +641,6 @@
   </style>
 </head>
 <body>
-  <!-- OPCIONES ARRIBA DEL TODO -->
   <header class="top-nav">
     <button class="brand-btn" onclick="openScreen('portada')">
       <span class="card-badge"></span>
@@ -562,8 +653,9 @@
     <nav class="nav-links" aria-label="Utilidades">
       <button class="nav-pill active" id="nav-portada" onclick="openScreen('portada')">Portada</button>
       <button class="nav-pill" id="nav-venta" onclick="openScreen('venta')">Anotar venta</button>
+      <button class="nav-pill" id="nav-guardar-mercancia" onclick="openScreen('guardar-mercancia')">Guardar mercancía</button>
+      <button class="nav-pill" id="nav-ver-inventario" onclick="openScreen('ver-inventario')">Ver inventario</button>
       <button class="nav-pill" id="nav-deudores" onclick="openScreen('deudores')">Deudores</button>
-      <button class="nav-pill" id="nav-stock" onclick="openScreen('stock')">Stock de producto</button>
       <button class="nav-pill" id="nav-gastos" onclick="openScreen('gastos')">Gastos</button>
       <button class="nav-pill" id="nav-historial" onclick="openScreen('historial')">Historial</button>
     </nav>
@@ -580,7 +672,7 @@
       Tu navegador no está guardando datos localmente (revisa si estás en incógnito o con almacenamiento bloqueado). Usa "Guardar copia" para respaldar.
     </div>
 
-    <!-- PORTADA: SOLO INGRESO, GASTO Y GANANCIA EN UN RECUADRO -->
+    <!-- PORTADA: SOLO INGRESO, GASTO Y GANANCIA -->
     <section id="screen-portada" class="screen active">
       <div class="portada-frame">
         <div class="portada-top">
@@ -605,7 +697,7 @@
       </div>
     </section>
 
-    <!-- UTILIDAD 1: ANOTAR VENTA (CARPETA -> EQUIPO -> TALLA/VERSIÓN) -->
+    <!-- UTILIDAD: ANOTAR VENTA -->
     <section id="screen-venta" class="screen">
       <div class="panel-card">
         <div class="panel-head">
@@ -619,7 +711,7 @@
             <select id="saleFolder" onchange="onFolderChange()"></select>
           </div>
           <div>
-            <label for="saleTeam">2. Equipo / Modelo</label>
+            <label for="saleTeam">2. Equipo / Producto</label>
             <select id="saleTeam" onchange="onTeamChange()"></select>
           </div>
           <div>
@@ -653,7 +745,80 @@
       </div>
     </section>
 
-    <!-- UTILIDAD 2: DEUDORES -->
+    <!-- PÁGINA APARTE 1: GUARDAR MERCANCÍA -->
+    <section id="screen-guardar-mercancia" class="screen">
+      <div class="panel-card">
+        <div class="panel-head">
+          <h2>Guardar mercancía</h2>
+          <div class="actions-row">
+            <button class="mini-btn" onclick="openScreen('ver-inventario')">Ver inventario →</button>
+            <button class="mini-btn dark" onclick="openScreen('portada')">← Portada</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="itemFolder">Carpeta</label>
+            <select id="itemFolder"></select>
+          </div>
+          <div>
+            <label for="itemName">Equipo / Producto</label>
+            <input type="text" id="itemName" placeholder="Ej. Real Madrid / Red Bull / Baggy" />
+          </div>
+          <div>
+            <label for="itemSize">Talla</label>
+            <input type="text" id="itemSize" placeholder="Ej. M / L / 32" />
+          </div>
+          <div>
+            <label for="itemVersion">Versión (opcional)</label>
+            <input type="text" id="itemVersion" placeholder="Ej. Local / Visitante / Retro" />
+          </div>
+          <div>
+            <label for="itemCost">Costo unitario</label>
+            <input type="number" id="itemCost" min="0" step="0.01" placeholder="0.00" />
+          </div>
+          <div>
+            <label for="itemPrice">Precio de venta</label>
+            <input type="number" id="itemPrice" min="0" step="0.01" placeholder="0.00" />
+          </div>
+          <div>
+            <label for="itemQty">Unidades</label>
+            <input type="number" id="itemQty" min="0" value="1" />
+          </div>
+        </div>
+
+        <button class="btn btn-red" onclick="saveItem()">Guardar mercancía</button>
+        <div class="msg" id="stockMsg"></div>
+
+        <details>
+          <summary>Carga rápida por lista</summary>
+          <p class="muted" style="margin:8px 0;">
+            Una línea por prenda: <code>Carpeta, Equipo/Producto, Talla, Versión, Costo, Precio, Unidades</code>
+          </p>
+          <textarea id="bulkText" placeholder="Futbol, Barcelona, M, Local, 12, 25, 4&#10;Formula 1, Red Bull, L, , 15, 30, 3"></textarea>
+          <button class="btn btn-black" onclick="importBulk()">Cargar lista</button>
+        </details>
+      </div>
+    </section>
+
+    <!-- PÁGINA APARTE 2: VER INVENTARIO POR CARPETAS -->
+    <section id="screen-ver-inventario" class="screen">
+      <div class="panel-card">
+        <div class="panel-head">
+          <h2>Ver inventario</h2>
+          <div class="actions-row">
+            <button class="mini-btn" onclick="openScreen('guardar-mercancia')">+ Guardar mercancía</button>
+            <button class="mini-btn dark" onclick="openScreen('portada')">← Portada</button>
+          </div>
+        </div>
+
+        <div id="folderPills" class="folder-filters"></div>
+        <div class="msg" id="invActionMsg"></div>
+        <div id="folderList"></div>
+      </div>
+    </section>
+
+    <!-- UTILIDAD: DEUDORES -->
     <section id="screen-deudores" class="screen">
       <div class="panel-card">
         <div class="panel-head">
@@ -697,64 +862,7 @@
       </div>
     </section>
 
-    <!-- UTILIDAD 3: STOCK DE PRODUCTO (POR CARPETAS) -->
-    <section id="screen-stock" class="screen">
-      <div class="panel-card">
-        <div class="panel-head">
-          <h2>Stock de producto</h2>
-          <button class="mini-btn dark" onclick="openScreen('portada')">← Portada</button>
-        </div>
-
-        <div class="grid-2">
-          <div>
-            <label for="itemFolder">Carpeta</label>
-            <select id="itemFolder"></select>
-          </div>
-          <div>
-            <label for="itemName">Equipo / Producto</label>
-            <input type="text" id="itemName" placeholder="Ej. Real Madrid / Yankees / Baggy" />
-          </div>
-          <div>
-            <label for="itemSize">Talla</label>
-            <input type="text" id="itemSize" placeholder="Ej. M" />
-          </div>
-          <div>
-            <label for="itemVersion">Versión (opcional)</label>
-            <input type="text" id="itemVersion" placeholder="Ej. Local / Visitante / Retro" />
-          </div>
-          <div>
-            <label for="itemCost">Costo</label>
-            <input type="number" id="itemCost" min="0" step="0.01" placeholder="0.00" />
-          </div>
-          <div>
-            <label for="itemPrice">Precio venta</label>
-            <input type="number" id="itemPrice" min="0" step="0.01" placeholder="0.00" />
-          </div>
-          <div>
-            <label for="itemQty">Stock</label>
-            <input type="number" id="itemQty" min="0" value="1" />
-          </div>
-        </div>
-
-        <button class="btn btn-black" onclick="saveItem()">Guardar en stock</button>
-        <div class="msg" id="stockMsg"></div>
-
-        <details>
-          <summary>Carga rápida por lista</summary>
-          <p class="muted" style="margin:8px 0;">
-            Formato por línea: <code>Carpeta, Equipo/Producto, Talla, Versión, Costo, Precio, Stock</code>
-          </p>
-          <textarea id="bulkText" placeholder="Franelas de fútbol, Barcelona, M, Local, 12, 25, 4&#10;Baggys, Cargo negro, 32, , 15, 30, 5"></textarea>
-          <button class="btn btn-red" onclick="importBulk()">Cargar lista</button>
-        </details>
-
-        <h3>Carpetas</h3>
-        <div id="folderPills" class="folder-filters"></div>
-        <div id="folderList"></div>
-      </div>
-    </section>
-
-    <!-- UTILIDAD 4: GASTOS -->
+    <!-- UTILIDAD: GASTOS -->
     <section id="screen-gastos" class="screen">
       <div class="panel-card">
         <div class="panel-head">
@@ -791,7 +899,7 @@
       </div>
     </section>
 
-    <!-- UTILIDAD 5: HISTORIAL -->
+    <!-- UTILIDAD: HISTORIAL -->
     <section id="screen-historial" class="screen">
       <div class="panel-card">
         <div class="panel-head">
@@ -828,16 +936,18 @@
   </main>
 
   <script>
-    const STORAGE_KEY = 'redcard_portada_v1';
+    const STORAGE_KEY = 'redcard_portada_v2';
 
     const FOLDERS = [
-      'Franelas de fútbol',
-      'Franelas de béisbol',
-      'Chemises',
+      'Formula 1',
+      'Chemises deportivas',
       'Baggys',
-      'Chores',
-      'Cortaviento',
-      'Otras prendas'
+      'Shorts',
+      'Futbol',
+      'Futbol en promocion',
+      'Beisbol botones',
+      'Beisbol tipo franelas',
+      'Chaquetas corta viento'
     ];
 
     const defaultData = {
@@ -850,25 +960,29 @@
     let state = loadState();
     let cart = [];
     let currentFolderFilter = 'TODAS';
+    let openManualEditorFolder = null;
 
     function normFolder(raw) {
-      if (!raw) return 'Otras prendas';
+      if (!raw) return 'Futbol';
       const s = String(raw).trim().toLowerCase();
-      const hit = FOLDERS.find(f => f.toLowerCase() === s);
-      if (hit) return hit;
-      if (s.includes('futbol') || s.includes('fútbol')) return 'Franelas de fútbol';
-      if (s.includes('beisbol') || s.includes('béisbol')) return 'Franelas de béisbol';
-      if (s.includes('chemis')) return 'Chemises';
+      const exact = FOLDERS.find(f => f.toLowerCase() === s);
+      if (exact) return exact;
+      if (s.includes('formula') || s.includes('fórmula') || s === 'f1') return 'Formula 1';
+      if (s.includes('chemis')) return 'Chemises deportivas';
       if (s.includes('baggy')) return 'Baggys';
-      if (s.includes('chore') || s.includes('short')) return 'Chores';
-      if (s.includes('cortaviento') || s.includes('corta viento')) return 'Cortaviento';
-      return 'Otras prendas';
+      if (s.includes('short') || s.includes('chore')) return 'Shorts';
+      if (s.includes('promoc')) return 'Futbol en promocion';
+      if (s.includes('futbol') || s.includes('fútbol')) return 'Futbol';
+      if (s.includes('boton')) return 'Beisbol botones';
+      if (s.includes('beisbol') || s.includes('béisbol')) return 'Beisbol tipo franelas';
+      if (s.includes('cortaviento') || s.includes('corta viento') || s.includes('chaqueta')) return 'Chaquetas corta viento';
+      return 'Futbol';
     }
 
     function canStore() {
       try {
-        localStorage.setItem('__rc_ok__', '1');
-        localStorage.removeItem('__rc_ok__');
+        localStorage.setItem('__rc_v2__', '1');
+        localStorage.removeItem('__rc_v2__');
         return true;
       } catch {
         return false;
@@ -892,7 +1006,10 @@
           items: Array.isArray(p.items) ? p.items.map(i => ({
             ...i,
             folder: normFolder(i.folder),
-            version: i.version !== undefined ? i.version : ''
+            version: i.version !== undefined ? i.version : '',
+            cost: Number(i.cost) || 0,
+            price: Number(i.price) || 0,
+            stock: Math.max(0, parseInt(i.stock || '0', 10))
           })) : [],
           sales: Array.isArray(p.sales) ? p.sales : [],
           debts: Array.isArray(p.debts) ? p.debts : [],
@@ -1319,6 +1436,66 @@
       saveState();
     }
 
+    function editPrice(id) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      const input = prompt(
+        `Escribe el precio nuevo manual para "${item.name}" (${variantText(item)}):`,
+        String(item.price)
+      );
+      if (input === null) return;
+      const nextPrice = parseFloat(input.replace(',', '.').trim());
+      if (!Number.isFinite(nextPrice) || nextPrice <= 0) {
+        const m = document.getElementById('invActionMsg');
+        m.className = 'msg err';
+        m.textContent = 'Escribe un número mayor a 0.';
+        return;
+      }
+      item.price = nextPrice;
+      cart = cart.map(c => c.itemId === id ? { ...c, price: nextPrice } : c);
+      saveState();
+      renderCart();
+      const m = document.getElementById('invActionMsg');
+      m.className = 'msg';
+      m.textContent = `Precio de "${item.name}" cambiado a ${money(nextPrice)}.`;
+    }
+
+    function toggleManualFolderEditor(folderName) {
+      openManualEditorFolder = openManualEditorFolder === folderName ? null : folderName;
+      renderFolders();
+    }
+
+    function saveManualFolderPrices(folderName, encodedFolder) {
+      const m = document.getElementById('invActionMsg');
+      const inputs = document.querySelectorAll(`[data-folder-price-input="${encodedFolder}"]`);
+      const updatedMap = new Map();
+
+      for (const inp of inputs) {
+        const itemId = inp.getAttribute('data-item-id');
+        const val = parseFloat(String(inp.value || '').replace(',', '.').trim());
+        if (!Number.isFinite(val) || val <= 0) {
+          m.className = 'msg err';
+          m.textContent = 'Todos los precios manuales deben ser mayores a 0.';
+          return;
+        }
+        updatedMap.set(itemId, val);
+      }
+
+      state.items.forEach(item => {
+        if (item.folder === folderName && updatedMap.has(item.id)) {
+          item.price = updatedMap.get(item.id);
+        }
+      });
+
+      cart = cart.map(c => updatedMap.has(c.itemId) ? { ...c, price: updatedMap.get(c.itemId) } : c);
+      openManualEditorFolder = null;
+      saveState();
+      renderCart();
+
+      m.className = 'msg';
+      m.textContent = `Precios manuales guardados en "${folderName}".`;
+    }
+
     function removeItem(id) {
       const item = state.items.find(i => i.id === id);
       if (!item) return;
@@ -1327,6 +1504,26 @@
       cart = cart.filter(c => c.itemId !== id);
       saveState();
       renderCart();
+      const m = document.getElementById('invActionMsg');
+      m.className = 'msg';
+      m.textContent = `Se borró "${item.name}".`;
+    }
+
+    function computeFolderMetrics(items) {
+      let invested = 0;
+      let potentialGain = 0;
+      let units = 0;
+
+      items.forEach(item => {
+        const q = Math.max(0, Number(item.stock) || 0);
+        const c = Number(item.cost) || 0;
+        const p = Number(item.price) || 0;
+        units += q;
+        invested += c * q;
+        potentialGain += (p - c) * q;
+      });
+
+      return { invested, potentialGain, units };
     }
 
     function renderFolders() {
@@ -1356,12 +1553,46 @@
         const items = state.items.filter(i => i.folder === f);
         if (currentFolderFilter === 'TODAS' && items.length === 0) return;
 
+        const { invested, potentialGain, units } = computeFolderMetrics(items);
         const box = document.createElement('div');
         box.className = 'folder-box';
 
+        const encodedF = encodeURIComponent(f);
+        const safeFolderArg = f.replace(/'/g, "\\'");
+        const isEditorOpen = openManualEditorFolder === f;
+
+        let manualEditorHtml = '';
+        if (isEditorOpen && items.length > 0) {
+          const rowsEditor = items.map(item => `
+            <div class="manual-row">
+              <span><strong>${item.name}</strong> — <span class="muted">${variantText(item)}</span></span>
+              <input
+                type="number"
+                step="0.01"
+                min="0.01"
+                class="manual-price-input"
+                data-folder-price-input="${encodedF}"
+                data-item-id="${item.id}"
+                value="${Number(item.price || 0)}"
+              />
+            </div>
+          `).join('');
+
+          manualEditorHtml = `
+            <div class="manual-folder-editor open">
+              <div class="muted" style="margin-bottom:8px;"><strong>Editar precios manuales de ${f}:</strong></div>
+              ${rowsEditor}
+              <div class="actions-row" style="margin-top:10px;">
+                <button class="mini-btn dark" onclick="saveManualFolderPrices('${safeFolderArg}', '${encodedF}')">Guardar precios</button>
+                <button class="mini-btn" onclick="toggleManualFolderEditor('${safeFolderArg}')">Cancelar</button>
+              </div>
+            </div>
+          `;
+        }
+
         let rows = '';
         if (items.length === 0) {
-          rows = `<tr><td colspan="5" class="muted">Carpeta vacía.</td></tr>`;
+          rows = `<tr><td colspan="6" class="muted">Carpeta vacía.</td></tr>`;
         } else {
           items.forEach(item => {
             const low = item.stock <= 2 ? 'red-txt' : '';
@@ -1370,10 +1601,12 @@
               <tr>
                 <td><strong>${item.name}</strong></td>
                 <td>${variantText(item)}</td>
-                <td>${money(item.price)}</td>
+                <td>${money(item.cost)}</td>
+                <td><strong>${money(item.price)}</strong></td>
                 <td class="${low}">${stText}</td>
                 <td>
                   <div class="actions-row">
+                    <button class="mini-btn price-btn" onclick="editPrice('${item.id}')">Precio</button>
                     <button class="mini-btn" onclick="adjustStock('${item.id}', 1)">+1</button>
                     <button class="mini-btn" onclick="adjustStock('${item.id}', 5)">+5</button>
                     <button class="mini-btn del" onclick="removeItem('${item.id}')">Borrar</button>
@@ -1386,14 +1619,29 @@
 
         box.innerHTML = `
           <div class="folder-title-bar">
-            <strong>${f}</strong>
-            <span class="f-count">${items.length}</span>
+            <span class="folder-name-txt">${f}</span>
+            <div class="folder-header-right">
+              ${items.length > 0 ? `<button class="mini-btn bulk-folder-btn" onclick="toggleManualFolderEditor('${safeFolderArg}')">${isEditorOpen ? 'Cerrar edición' : 'Cambiar precios carpeta'}</button>` : ''}
+              <span class="f-count">${units} und. · ${items.length} ref.</span>
+            </div>
+          </div>
+          ${manualEditorHtml}
+          <div class="folder-totals-grid">
+            <div class="folder-metric">
+              <div class="folder-metric-lbl">Total invertido</div>
+              <div class="folder-metric-val">${money(invested)}</div>
+            </div>
+            <div class="folder-metric gain">
+              <div class="folder-metric-lbl">Ganancia a conseguir</div>
+              <div class="folder-metric-val">${money(potentialGain)}</div>
+            </div>
           </div>
           <table>
             <thead>
               <tr>
                 <th>Equipo / Producto</th>
                 <th>Talla / Versión</th>
+                <th>Costo</th>
                 <th>Precio</th>
                 <th>Stock</th>
                 <th>Acciones</th>
@@ -1406,7 +1654,7 @@
       });
 
       if (listBox.innerHTML === '') {
-        listBox.innerHTML = '<div class="muted">Aún no hay productos registrados.</div>';
+        listBox.innerHTML = '<div class="muted">Aún no hay mercancía registrada. Ve a "Guardar mercancía" para agregar.</div>';
       }
     }
 
@@ -1578,7 +1826,10 @@
               items: p.items.map(i => ({
                 ...i,
                 folder: normFolder(i.folder),
-                version: i.version !== undefined ? i.version : ''
+                version: i.version !== undefined ? i.version : '',
+                cost: Number(i.cost) || 0,
+                price: Number(i.price) || 0,
+                stock: Math.max(0, parseInt(i.stock || '0', 10))
               })),
               sales: p.sales,
               debts: Array.isArray(p.debts) ? p.debts : [],
