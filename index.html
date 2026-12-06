@@ -15,7 +15,6 @@
       --red-bg: #fef2f2;
       --red-border: #fca5a5;
       --line: #d4d4d8;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * {
@@ -43,7 +42,6 @@
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
     }
 
     .brand-btn {
@@ -66,11 +64,6 @@
       border: 2px solid #ffffff;
       transform: skewX(-8deg);
       flex-shrink: 0;
-      transition: transform 0.25s var(--ease);
-    }
-
-    .brand-btn:hover .card-badge {
-      transform: skewX(-8deg) rotate(-8deg);
     }
 
     .brand-name {
@@ -91,7 +84,6 @@
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-      position: relative;
     }
 
     .nav-pill {
@@ -103,16 +95,10 @@
       font-size: 0.82rem;
       font-weight: 800;
       cursor: pointer;
-      transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.15s var(--ease);
     }
 
     .nav-pill:hover {
       border-color: var(--red);
-      transform: translateY(-1px);
-    }
-
-    .nav-pill:active {
-      transform: scale(0.97);
     }
 
     .nav-pill.active {
@@ -127,46 +113,34 @@
       border-color: #ffffff;
     }
 
-    .nav-pill.ghost:hover {
-      background: #f4f4f5;
-      border-color: var(--red);
-    }
-
-    /* Cajón desplegable animado de Herramientas (sin display:none que rompa la transición) */
+    /* Cajón de herramientas estable y animado */
     .tools-drawer {
-      display: grid;
-      grid-template-rows: 0fr;
+      display: none;
       background: #111114;
       color: #ffffff;
-      border-bottom: 0 solid var(--red);
-      visibility: hidden;
-      pointer-events: none;
-      transition: grid-template-rows 0.34s var(--ease), visibility 0.34s var(--ease), border-bottom-width 0.25s var(--ease);
+      border-bottom: 2px solid var(--red);
+      padding: 14px 16px 18px;
     }
 
     .tools-drawer.open {
-      grid-template-rows: 1fr;
-      border-bottom-width: 2px;
-      visibility: visible;
-      pointer-events: auto;
+      display: block;
+      animation: drawerSlide 0.22s ease-out both;
     }
 
-    .tools-drawer-clip {
-      overflow: hidden;
+    @keyframes drawerSlide {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .tools-drawer-inner {
       max-width: 920px;
       margin: 0 auto;
-      padding: 14px 16px 18px;
-      opacity: 0;
-      transform: translateY(-8px);
-      transition: opacity 0.26s var(--ease), transform 0.3s var(--ease);
-    }
-
-    .tools-drawer.open .tools-drawer-inner {
-      opacity: 1;
-      transform: translateY(0);
     }
 
     .tools-drawer-top {
@@ -183,7 +157,7 @@
 
     .tools-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 8px;
     }
 
@@ -196,13 +170,11 @@
       color: #ffffff;
       text-align: left;
       cursor: pointer;
-      transition: transform 0.16s var(--ease), background-color 0.2s var(--ease), border-color 0.2s var(--ease);
     }
 
     .tool-tile:hover {
       background: #27272d;
       border-color: var(--red);
-      transform: translateY(-2px);
     }
 
     .tool-tile strong {
@@ -235,7 +207,6 @@
       font-size: 0.86rem;
       font-weight: 700;
       margin-bottom: 16px;
-      animation: fadeSlide 0.3s var(--ease) both;
     }
 
     .screen {
@@ -244,10 +215,8 @@
 
     .screen.active {
       display: block;
-      animation: screenEnter 0.32s var(--ease) both;
     }
 
-    /* Portada */
     .portada-frame {
       background: var(--ink);
       color: #ffffff;
@@ -256,7 +225,6 @@
       border: 2px solid var(--ink);
       border-top: 6px solid var(--red);
       box-shadow: 0 18px 40px rgba(9, 9, 11, 0.16);
-      animation: cardPop 0.38s var(--ease) both;
     }
 
     .portada-top {
@@ -305,23 +273,14 @@
 
     .balance-cell {
       padding: 22px 18px;
-      transition: background-color 0.2s var(--ease);
     }
 
     .balance-cell + .balance-cell {
       border-left: 1px solid #27272a;
     }
 
-    .balance-cell:hover {
-      background: #1c1c21;
-    }
-
     .balance-cell.profit-cell {
       background: #1f0a0c;
-    }
-
-    .balance-cell.profit-cell:hover {
-      background: #2b0d10;
     }
 
     .balance-label {
@@ -350,10 +309,6 @@
 
     .balance-amount.negativo {
       color: #f87171;
-    }
-
-    .bump {
-      animation: valueBump 0.35s var(--ease);
     }
 
     .panel-card {
@@ -419,14 +374,12 @@
       background: #fafafa;
       color: var(--ink);
       font-size: 0.95rem;
-      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), background-color 0.2s var(--ease);
     }
 
     input:focus, select:focus, textarea:focus {
       outline: none;
       background: #ffffff;
       border-color: var(--red);
-      box-shadow: 0 0 0 3px var(--red-bg);
     }
 
     textarea {
@@ -445,15 +398,10 @@
       font-weight: 800;
       cursor: pointer;
       margin-top: 12px;
-      transition: transform 0.16s var(--ease), background-color 0.2s var(--ease);
     }
-
-    .btn:hover { transform: translateY(-1px); }
-    .btn:active { transform: scale(0.985); }
 
     .btn-red { background: var(--red); color: #ffffff; }
     .btn-red:hover { background: var(--red-dark); }
-
     .btn-black { background: var(--ink); color: #ffffff; }
     .btn-black:hover { background: #27272a; }
 
@@ -466,13 +414,11 @@
       font-size: 0.8rem;
       font-weight: 800;
       cursor: pointer;
-      transition: transform 0.15s var(--ease), background-color 0.18s var(--ease);
     }
 
-    .mini-btn:hover { background: #f4f4f5; transform: translateY(-1px); }
+    .mini-btn:hover { background: #f4f4f5; }
     .mini-btn.dark { background: var(--ink); color: #ffffff; border-color: var(--ink); }
     .mini-btn.red-solid { background: var(--red); color: #ffffff; border-color: var(--red); }
-    .mini-btn.red-solid:hover { background: var(--red-dark); }
     .mini-btn.price-btn { background: var(--red-bg); color: var(--ink); border-color: var(--red-border); }
     .mini-btn.price-btn:hover { background: var(--ink); color: #ffffff; border-color: var(--ink); }
     .mini-btn.bulk-folder-btn { background: var(--ink); color: #ffffff; border-color: var(--ink); }
@@ -495,7 +441,7 @@
     }
 
     .search-row input {
-      flex: 1 1 220px;
+      flex: 1 1 200px;
     }
 
     .search-results-card {
@@ -505,7 +451,7 @@
       padding: 16px;
       margin-bottom: 16px;
       background: #ffffff;
-      animation: screenEnter 0.24s var(--ease) both;
+      overflow-x: auto;
     }
 
     .folder-creator-box {
@@ -532,7 +478,6 @@
       font-size: 0.8rem;
       font-weight: 800;
       cursor: pointer;
-      transition: all 0.18s var(--ease);
     }
 
     .f-pill.active {
@@ -547,7 +492,7 @@
       padding: 16px;
       margin-top: 14px;
       background: #ffffff;
-      animation: screenEnter 0.25s var(--ease) both;
+      overflow-x: auto;
     }
 
     .folder-title-bar {
@@ -589,7 +534,6 @@
       border-radius: 12px;
       border: 1px solid var(--ink);
       background: #fafafa;
-      animation: screenEnter 0.22s var(--ease) both;
     }
 
     .manual-folder-editor.open {
@@ -701,7 +645,6 @@
       padding: 7px 0;
       border-bottom: 1px dashed var(--line);
       font-size: 0.88rem;
-      animation: screenEnter 0.2s var(--ease) both;
     }
 
     .cart-item:last-child { border-bottom: none; }
@@ -726,6 +669,7 @@
       border-collapse: collapse;
       margin-top: 8px;
       font-size: 0.88rem;
+      min-width: 480px;
     }
 
     th, td {
@@ -740,4 +684,209 @@
       color: var(--muted);
     }
 
-    .red-txt { color
+    .red-txt { color: var(--red); font-weight: 800; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+
+    .msg {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--ink);
+      min-height: 20px;
+    }
+
+    .msg.err { color: var(--red); }
+
+    .actions-row, .backup-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    details {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #fafafa;
+    }
+
+    summary { font-weight: 800; cursor: pointer; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header class="top-nav">
+    <button type="button" class="brand-btn" onclick="openScreen('portada')">
+      <span class="card-badge"></span>
+      <span>
+        <span class="brand-name">Red Card</span><br />
+        <span class="brand-sub">Portada</span>
+      </span>
+    </button>
+
+    <nav class="nav-links" aria-label="Navegación principal">
+      <button type="button" class="nav-pill active" id="nav-portada" onclick="openScreen('portada')">Portada</button>
+      <button type="button" class="nav-pill" id="nav-venta" onclick="openScreen('venta')">Anotar venta</button>
+      <button type="button" class="nav-pill" id="nav-herramientas" onclick="toggleToolsDrawer()">Herramientas ▾</button>
+    </nav>
+
+    <div class="backup-group">
+      <button type="button" class="nav-pill ghost" onclick="exportData()">Guardar copia</button>
+      <button type="button" class="nav-pill" onclick="document.getElementById('importFile').click()">Recuperar copia</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+    </div>
+  </header>
+
+  <div id="toolsDrawer" class="tools-drawer">
+    <div class="tools-drawer-inner">
+      <div class="tools-drawer-top">
+        <span>Herramientas</span>
+        <button type="button" class="mini-btn" onclick="toggleToolsDrawer(false)">Cerrar ✕</button>
+      </div>
+      <div class="tools-grid">
+        <button type="button" class="tool-tile" onclick="selectTool('guardar-mercancia')">
+          <strong>Guardar mercancía</strong>
+          <span>Añadir productos o lotes</span>
+        </button>
+        <button type="button" class="tool-tile" onclick="selectTool('ver-inventario')">
+          <strong>Ver inventario</strong>
+          <span>Carpetas, subcarpetas y buscador</span>
+        </button>
+        <button type="button" class="tool-tile" onclick="selectTool('deudores')">
+          <strong>Deudores</strong>
+          <span>Cuentas por cobrar</span>
+        </button>
+        <button type="button" class="tool-tile" onclick="selectTool('gastos')">
+          <strong>Gastos</strong>
+          <span>Salidas y compras del día</span>
+        </button>
+        <button type="button" class="tool-tile" onclick="selectTool('historial')">
+          <strong>Historial</strong>
+          <span>Ventas y gastos de hoy</span>
+        </button>
+        <button type="button" class="tool-tile" onclick="selectTool('bcv')">
+          <strong>Calculadora BCV</strong>
+          <span>Dólares a bolívares</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <div id="storageAlert" class="alert-box">
+      Tu navegador no está guardando datos localmente (revisa si estás en incógnito o con almacenamiento bloqueado). Usa "Guardar copia" para respaldar.
+    </div>
+
+    <section id="screen-portada" class="screen active">
+      <div class="portada-frame">
+        <div class="portada-top">
+          <h1 class="portada-title">Red Card</h1>
+          <span class="portada-date" id="todayText"></span>
+        </div>
+
+        <div class="balance-square">
+          <div class="balance-cell">
+            <div class="balance-label">Ingreso</div>
+            <div class="balance-amount" id="valIngreso">$0.00</div>
+          </div>
+          <div class="balance-cell">
+            <div class="balance-label">Gasto</div>
+            <div class="balance-amount gasto" id="valGasto">$0.00</div>
+          </div>
+          <div class="balance-cell profit-cell">
+            <div class="balance-label">Ganancia</div>
+            <div class="balance-amount" id="valGanancia">$0.00</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-venta" class="screen">
+      <div class="panel-card">
+        <div class="panel-head">
+          <h2>Anotar venta</h2>
+          <button type="button" class="mini-btn dark" onclick="openScreen('portada')">← Portada</button>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label for="saleFolder">1. Carpeta</label>
+            <select id="saleFolder" onchange="onFolderChange()"></select>
+          </div>
+          <div>
+            <label for="saleTeam">2. Equipo / Producto</label>
+            <select id="saleTeam" onchange="onTeamChange()"></select>
+          </div>
+          <div>
+            <label for="saleItem">3. Talla / Versión</label>
+            <select id="saleItem"></select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:12px;">
+          <div>
+            <label for="saleQty">Cantidad</label>
+            <input type="number" id="saleQty" min="1" value="1" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn btn-black" style="margin-top:0;" onclick="addToCart()">+ Agregar prenda</button>
+          </div>
+        </div>
+
+        <div class="cart-box">
+          <div class="muted"><strong>En esta venta:</strong></div>
+          <div id="cartList" class="muted" style="margin-top:6px;">Sin prendas agregadas.</div>
+        </div>
+
+        <div class="sale-total-bar">
+          <span>Total: <span id="cartTotal">$0.00</span></span>
+          <span id="cartGain" style="color:#fca5a5; font-size:0.86rem;"></span>
+        </div>
+
+        <button type="button" class="btn btn-red" onclick="saveSale()">Guardar venta</button>
+        <div class="msg" id="saleMsg"></div>
+      </div>
+    </section>
+
+    <section id="screen-guardar-mercancia" class="screen">
+      <div class="panel-card">
+        <div class="panel-head">
+          <h2>Guardar mercancía</h2>
+          <div class="actions-row">
+            <button type="button" class="mini-btn" onclick="openScreen('ver-inventario')">Ver inventario →</button>
+            <button type="button" class="mini-btn dark" onclick="openScreen('portada')">← Portada</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label for="itemFolder">Carpeta</label>
+            <select id="itemFolder" onchange="syncSubfolderSelect('itemFolder', 'itemSubfolder')"></select>
+          </div>
+          <div>
+            <label for="itemSubfolder">Subcarpeta (opcional)</label>
+            <select id="itemSubfolder"></select>
+          </div>
+          <div>
+            <label for="itemName">Equipo / Producto</label>
+            <input type="text" id="itemName" placeholder="Ej. Real Madrid / Leones del Caracas" />
+          </div>
+          <div>
+            <label for="itemSize">Talla</label>
+            <input type="text" id="itemSize" placeholder="Ej. S / M / L / 32" />
+          </div>
+          <div>
+            <label for="itemVersion">Modelo / Versión (opcional)</label>
+            <input type="text" id="itemVersion" placeholder="Ej. Local / Visitante / Retro" />
+          </div>
+          <div>
+            <label for="itemCost">Costo unitario ($)</label>
+            <input type="number" id="itemCost" min="0" step="0.01" placeholder="0.00" />
+          </div>
+          <div>
+            <label for="itemPrice">Precio de venta ($)</label>
+            <input type="number" id="itemPrice" min="0" step="0.01" placeholder="0.00" />
+          </div>
+          <div>
+            <label for="itemQty">Unidades</label>
+            <input type="number" id="itemQty
