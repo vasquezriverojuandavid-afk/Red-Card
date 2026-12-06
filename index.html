@@ -461,6 +461,8 @@
 
     .mini-btn:hover { background: #f4f4f5; transform: translateY(-1px); }
     .mini-btn.dark { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+    .mini-btn.red-solid { background: var(--red); color: #ffffff; border-color: var(--red); }
+    .mini-btn.red-solid:hover { background: var(--red-dark); }
     .mini-btn.price-btn { background: var(--red-bg); color: var(--ink); border-color: var(--red-border); }
     .mini-btn.price-btn:hover { background: var(--ink); color: #ffffff; border-color: var(--ink); }
     .mini-btn.bulk-folder-btn { background: var(--ink); color: #ffffff; border-color: var(--ink); }
@@ -468,17 +470,38 @@
     .mini-btn.del { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
     .mini-btn.del:hover { background: var(--red); color: #ffffff; }
 
-    .folder-creator-box {
+    /* Buscador simple */
+    .simple-search-box {
       background: #fafafa;
-      border: 1px solid var(--line);
+      border: 1px solid var(--ink);
       border-radius: 14px;
       padding: 14px;
       margin-bottom: 14px;
     }
 
-    .search-bar-box {
+    .search-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-row input {
+      flex: 1 1 220px;
+    }
+
+    .search-results-card {
+      border: 2px solid var(--ink);
+      border-left: 6px solid var(--red);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      background: #ffffff;
+      animation: screenEnter 0.24s var(--ease) both;
+    }
+
+    .folder-creator-box {
       background: #fafafa;
-      border: 1px solid var(--ink);
+      border: 1px solid var(--line);
       border-radius: 14px;
       padding: 14px;
       margin-bottom: 14px;
@@ -918,14 +941,14 @@
           </div>
           <div>
             <label for="itemName">Equipo / Producto</label>
-            <input type="text" id="itemName" placeholder="Ej. Real Madrid / Red Bull / Baggy" />
+            <input type="text" id="itemName" placeholder="Ej. Real Madrid / Leones del Caracas" />
           </div>
           <div>
             <label for="itemSize">Talla</label>
             <input type="text" id="itemSize" placeholder="Ej. S / M / L / 32" />
           </div>
           <div>
-            <label for="itemVersion">Versión (opcional)</label>
+            <label for="itemVersion">Modelo / Versión (opcional)</label>
             <input type="text" id="itemVersion" placeholder="Ej. Local / Visitante / Retro" />
           </div>
           <div>
@@ -950,13 +973,13 @@
           <p class="muted" style="margin:8px 0;">
             Una línea por prenda: <code>Carpeta, Equipo/Producto, Talla, Versión, Costo, Precio, Unidades, Subcarpeta(opcional)</code>
           </p>
-          <textarea id="bulkText" placeholder="Futbol, Real Madrid, S, Local, 12, 25, 4, Real Madrid&#10;Formula 1, Red Bull, L, , 15, 30, 3,"></textarea>
+          <textarea id="bulkText" placeholder="Futbol, Real Madrid, S, Local, 12, 25, 4, Real Madrid&#10;Beisbol tipo franelas, Leones del Caracas, M, Home, 14, 28, 3,"></textarea>
           <button class="btn btn-black" onclick="importBulk()">Cargar lista</button>
         </details>
       </div>
     </section>
 
-    <!-- VER INVENTARIO + CARPETAS/SUBCARPETAS + BUSCADOR -->
+    <!-- VER INVENTARIO + BUSCADOR SIMPLE + CARPETAS/SUBCARPETAS -->
     <section id="screen-ver-inventario" class="screen">
       <div class="panel-card">
         <div class="panel-head">
@@ -967,29 +990,22 @@
           </div>
         </div>
 
-        <!-- Buscador rápido por equipo, producto o talla -->
-        <div class="search-bar-box">
-          <div class="grid-2">
-            <div>
-              <label for="searchQuery">Buscar producto, equipo o talla</label>
-              <input
-                type="text"
-                id="searchQuery"
-                placeholder="Ej. Real Madrid, talla s, M, baggy, retro..."
-                oninput="renderFolders()"
-              />
-            </div>
-            <div>
-              <label for="searchSubfolder">Filtrar subcarpeta</label>
-              <select id="searchSubfolder" onchange="renderFolders()">
-                <option value="">Todas las subcarpetas</option>
-              </select>
-            </div>
-          </div>
-          <div class="actions-row" style="margin-top:8px;">
-            <button class="mini-btn" onclick="clearSearch()">Limpiar búsqueda</button>
+        <!-- Buscador básico directo -->
+        <div class="simple-search-box">
+          <label for="searchInput">Buscar equipo o producto</label>
+          <div class="search-row">
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Ej. Real Madrid, Leones del Caracas..."
+              onkeydown="if(event.key==='Enter'){runSimpleSearch();}"
+            />
+            <button class="mini-btn red-solid" onclick="runSimpleSearch()">Buscar</button>
+            <button class="mini-btn" onclick="clearSimpleSearch()">Limpiar</button>
           </div>
         </div>
+
+        <div id="searchResultsBox"></div>
 
         <!-- Crear nuevas carpetas o subcarpetas -->
         <div class="folder-creator-box">
@@ -1004,7 +1020,7 @@
             </div>
             <div>
               <label for="newSubfolderName">Nueva subcarpeta</label>
-              <input type="text" id="newSubfolderName" placeholder="Ej. Real Madrid / Talla S" />
+              <input type="text" id="newSubfolderName" placeholder="Ej. Real Madrid / Leones" />
             </div>
           </div>
           <div class="actions-row" style="margin-top:10px;">
@@ -1196,6 +1212,7 @@
     let cart = [];
     let currentFolderFilter = 'TODAS';
     let openManualEditorFolder = null;
+    let activeSearchTerm = '';
 
     function canStore() {
       try {
@@ -1387,7 +1404,6 @@
       });
 
       syncSubfolderSelect('itemFolder', 'itemSubfolder');
-      syncSearchSubfolders();
     }
 
     function syncSubfolderSelect(folderSelectId, subSelectId) {
@@ -1404,28 +1420,6 @@
         subSel.appendChild(opt);
       });
       if (list.includes(prevSub)) subSel.value = prevSub;
-    }
-
-    function syncSearchSubfolders() {
-      const sel = document.getElementById('searchSubfolder');
-      const prev = sel.value;
-      const allSubs = new Set();
-
-      Object.values(state.subfolders).forEach(arr => {
-        (arr || []).forEach(s => allSubs.add(s));
-      });
-      state.items.forEach(i => {
-        if (i.subfolder) allSubs.add(i.subfolder);
-      });
-
-      sel.innerHTML = '<option value="">Todas las subcarpetas</option>';
-      [...allSubs].sort((a, b) => a.localeCompare(b)).forEach(s => {
-        const opt = document.createElement('option');
-        opt.value = s;
-        opt.textContent = s;
-        sel.appendChild(opt);
-      });
-      if ([...allSubs].includes(prev)) sel.value = prev;
     }
 
     function createFolder() {
@@ -1477,850 +1471,18 @@
       m.textContent = `Subcarpeta "${subName}" añadida en "${parentFolder}".`;
     }
 
-    function clearSearch() {
-      document.getElementById('searchQuery').value = '';
-      document.getElementById('searchSubfolder').value = '';
-      renderFolders();
+    function runSimpleSearch() {
+      const val = (document.getElementById('searchInput').value || '').trim();
+      activeSearchTerm = val;
+      renderSearchResults();
     }
 
-    function renderSaleFlow() {
-      const fSel = document.getElementById('saleFolder');
-      const prevF = fSel.value;
-      fSel.innerHTML = '';
-
-      state.folders.forEach(f => {
-        const c = state.items.filter(i => i.folder === f && i.stock > 0).length;
-        const opt = document.createElement('option');
-        opt.value = f;
-        opt.textContent = c > 0 ? `${f} (${c})` : f;
-        fSel.appendChild(opt);
-      });
-
-      if (state.folders.includes(prevF)) {
-        fSel.value = prevF;
-      } else {
-        const first = state.folders.find(f => state.items.some(i => i.folder === f && i.stock > 0));
-        if (first) fSel.value = first;
-      }
-
-      onFolderChange();
+    function clearSimpleSearch() {
+      activeSearchTerm = '';
+      document.getElementById('searchInput').value = '';
+      renderSearchResults();
     }
 
-    function onFolderChange() {
-      const f = document.getElementById('saleFolder').value;
-      const tSel = document.getElementById('saleTeam');
-      const prevT = tSel.value;
-      tSel.innerHTML = '';
-
-      const teams = [...new Set(state.items.filter(i => i.folder === f && i.stock > 0).map(i => i.name))];
-      if (teams.length === 0) {
-        const opt = document.createElement('option');
-        opt.value = '';
-        opt.textContent = 'Sin stock en carpeta';
-        tSel.appendChild(opt);
-      } else {
-        teams.forEach(t => {
-          const opt = document.createElement('option');
-          opt.value = t;
-          opt.textContent = t;
-          tSel.appendChild(opt);
-        });
-        if (teams.includes(prevT)) tSel.value = prevT;
-      }
-      onTeamChange();
-    }
-
-    function onTeamChange() {
-      const f = document.getElementById('saleFolder').value;
-      const t = document.getElementById('saleTeam').value;
-      const iSel = document.getElementById('saleItem');
-      const prevI = iSel.value;
-      iSel.innerHTML = '';
-
-      const matches = state.items.filter(i => i.folder === f && i.name === t && i.stock > 0);
-      if (matches.length === 0) {
-        const opt = document.createElement('option');
-        opt.value = '';
-        opt.textContent = 'Sin tallas disponibles';
-        iSel.appendChild(opt);
-      } else {
-        matches.forEach(item => {
-          const opt = document.createElement('option');
-          opt.value = item.id;
-          const subTxt = item.subfolder ? ` · ${item.subfolder}` : '';
-          opt.textContent = `${variantText(item)}${subTxt} — ${item.stock} disp. (${money(item.price)})`;
-          iSel.appendChild(opt);
-        });
-        if (matches.some(m => m.id === prevI)) iSel.value = prevI;
-      }
-    }
-
-    function addToCart() {
-      const msg = document.getElementById('saleMsg');
-      msg.className = 'msg';
-      msg.textContent = '';
-
-      const id = document.getElementById('saleItem').value;
-      const qty = parseInt(document.getElementById('saleQty').value || '0', 10);
-      const item = state.items.find(i => i.id === id);
-
-      if (!item || item.stock <= 0 || qty <= 0) {
-        msg.className = 'msg err';
-        msg.textContent = 'Elige carpeta, equipo/producto y talla disponible.';
-        return;
-      }
-
-      const existing = cart.find(c => c.itemId === item.id);
-      const inCart = existing ? existing.qty : 0;
-      if (inCart + qty > item.stock) {
-        msg.className = 'msg err';
-        msg.textContent = `Solo quedan ${item.stock} en stock.`;
-        return;
-      }
-
-      if (existing) existing.qty += qty;
-      else cart.push({
-        itemId: item.id,
-        name: item.name,
-        size: item.size,
-        version: item.version || '',
-        price: item.price,
-        cost: item.cost,
-        qty
-      });
-
-      document.getElementById('saleQty').value = 1;
-      renderCart();
-    }
-
-    function removeCart(idx) {
-      cart.splice(idx, 1);
-      renderCart();
-    }
-
-    function renderCart() {
-      const box = document.getElementById('cartList');
-      if (cart.length === 0) {
-        box.innerHTML = 'Sin prendas agregadas.';
-        document.getElementById('cartTotal').textContent = '$0.00';
-        document.getElementById('cartGain').textContent = '';
-        return;
-      }
-
-      box.innerHTML = '';
-      let total = 0;
-      let gain = 0;
-
-      cart.forEach((c, idx) => {
-        const sub = c.price * c.qty;
-        const g = (c.price - c.cost) * c.qty;
-        total += sub;
-        gain += g;
-
-        const row = document.createElement('div');
-        row.className = 'cart-item';
-        row.innerHTML = `
-          <span><strong>${c.qty}x</strong> ${shortText(c)} — <strong>${money(sub)}</strong></span>
-          <button class="mini-btn del" onclick="removeCart(${idx})">Quitar</button>
-        `;
-        box.appendChild(row);
-      });
-
-      document.getElementById('cartTotal').textContent = money(total);
-      document.getElementById('cartGain').textContent = `Ganancia: ${money(gain)}`;
-    }
-
-    function saveSale() {
-      const msg = document.getElementById('saleMsg');
-      msg.className = 'msg';
-      msg.textContent = '';
-
-      if (cart.length === 0) {
-        const id = document.getElementById('saleItem').value;
-        const qty = parseInt(document.getElementById('saleQty').value || '0', 10);
-        const item = state.items.find(i => i.id === id);
-        if (item && qty > 0 && qty <= item.stock) {
-          cart.push({
-            itemId: item.id,
-            name: item.name,
-            size: item.size,
-            version: item.version || '',
-            price: item.price,
-            cost: item.cost,
-            qty
-          });
-        } else {
-          msg.className = 'msg err';
-          msg.textContent = 'Agrega al menos una prenda con stock disponible.';
-          return;
-        }
-      }
-
-      let total = 0;
-      let profit = 0;
-      let units = 0;
-      const parts = [];
-
-      for (const c of cart) {
-        const item = state.items.find(i => i.id === c.itemId);
-        if (!item || c.qty > item.stock) {
-          msg.className = 'msg err';
-          msg.textContent = `Revisa el stock de ${c.name}.`;
-          return;
-        }
-        item.stock -= c.qty;
-        total += c.price * c.qty;
-        profit += (c.price - c.cost) * c.qty;
-        units += c.qty;
-        parts.push(`${c.qty}x ${shortText(c)}`);
-      }
-
-      state.sales.unshift({
-        id: String(Date.now()),
-        date: todayISO(),
-        time: nowHM(),
-        label: parts.join(', '),
-        qty: units,
-        total,
-        profit
-      });
-
-      cart = [];
-      document.getElementById('saleQty').value = 1;
-      saveState();
-      renderCart();
-      msg.textContent = `Venta guardada (${money(total)}).`;
-    }
-
-    function upsertProduct({ folder, subfolder, name, size, version, cost, price, stock }) {
-      const rawFolder = String(folder || '').trim();
-      const matched = state.folders.find(x => x.toLowerCase() === rawFolder.toLowerCase()) || state.folders[0] || 'Futbol';
-      const sub = String(subfolder || '').trim();
-      const n = (name || '').trim();
-      const s = (size || 'Única').trim();
-      const v = (version || '').trim();
-      const c = Number(cost) || 0;
-      const p = Number(price) || 0;
-      const q = Math.max(0, parseInt(stock || '0', 10));
-
-      if (!n || p <= 0) return null;
-
-      if (sub) {
-        if (!Array.isArray(state.subfolders[matched])) state.subfolders[matched] = [];
-        if (!state.subfolders[matched].some(x => x.toLowerCase() === sub.toLowerCase())) {
-          state.subfolders[matched].push(sub);
-        }
-      }
-
-      const found = state.items.find(
-        i => i.folder === matched &&
-             (i.subfolder || '').toLowerCase() === sub.toLowerCase() &&
-             i.name.toLowerCase() === n.toLowerCase() &&
-             i.size.toLowerCase() === s.toLowerCase() &&
-             (i.version || '').toLowerCase() === v.toLowerCase()
-      );
-
-      if (found) {
-        found.stock += q;
-        if (c > 0) found.cost = c;
-        found.price = p;
-        return { mode: 'updated', item: found };
-      }
-
-      const item = {
-        id: String(Date.now() + Math.random()),
-        folder: matched,
-        subfolder: sub,
-        name: n,
-        size: s,
-        version: v,
-        cost: c,
-        price: p,
-        stock: q
-      };
-      state.items.push(item);
-      return { mode: 'created', item };
-    }
-
-    function saveItem() {
-      const msg = document.getElementById('stockMsg');
-      msg.className = 'msg';
-      msg.textContent = '';
-
-      const res = upsertProduct({
-        folder: document.getElementById('itemFolder').value,
-        subfolder: document.getElementById('itemSubfolder').value,
-        name: document.getElementById('itemName').value,
-        size: document.getElementById('itemSize').value,
-        version: document.getElementById('itemVersion').value,
-        cost: document.getElementById('itemCost').value,
-        price: document.getElementById('itemPrice').value,
-        stock: document.getElementById('itemQty').value
-      });
-
-      if (!res) {
-        msg.className = 'msg err';
-        msg.textContent = 'Completa equipo/producto y precio mayor a 0.';
-        return;
-      }
-
-      document.getElementById('itemName').value = '';
-      document.getElementById('itemVersion').value = '';
-      document.getElementById('itemQty').value = '1';
-      saveState();
-      msg.textContent = `Guardado en ${res.item.folder}${res.item.subfolder ? ' / ' + res.item.subfolder : ''}: ${res.item.name}.`;
-    }
-
-    function importBulk() {
-      const msg = document.getElementById('stockMsg');
-      msg.className = 'msg';
-      const fallbackF = document.getElementById('itemFolder').value;
-      const fallbackSub = document.getElementById('itemSubfolder').value;
-      const lines = document.getElementById('bulkText').value.split('\n').map(l => l.trim()).filter(Boolean);
-
-      if (lines.length === 0) {
-        msg.className = 'msg err';
-        msg.textContent = 'Pega al menos una línea.';
-        return;
-      }
-
-      let count = 0;
-      for (const line of lines) {
-        const p = line.split(',').map(x => x.trim());
-        let folder = fallbackF;
-        let subfolder = fallbackSub;
-        let name, size, version, cost, price, stock;
-
-        if (p.length >= 8) [folder, name, size, version, cost, price, stock = '1', subfolder = fallbackSub] = p;
-        else if (p.length === 7) [folder, name, size, version, cost, price, stock = '1'] = p;
-        else if (p.length === 6) [name, size, version, cost, price, stock = '1'] = p;
-        else continue;
-
-        if (upsertProduct({ folder, subfolder, name, size, version, cost, price, stock })) count++;
-      }
-
-      if (count === 0) {
-        msg.className = 'msg err';
-        msg.textContent = 'Revisa el formato de las líneas.';
-        return;
-      }
-
-      document.getElementById('bulkText').value = '';
-      saveState();
-      msg.textContent = `Se cargaron ${count} producto(s).`;
-    }
-
-    function adjustStock(id, delta) {
-      const item = state.items.find(i => i.id === id);
-      if (!item) return;
-      item.stock = Math.max(0, item.stock + delta);
-      saveState();
-    }
-
-    function editPrice(id) {
-      const item = state.items.find(i => i.id === id);
-      if (!item) return;
-      const input = prompt(
-        `Escribe el precio nuevo manual para "${item.name}" (${variantText(item)}):`,
-        String(item.price)
-      );
-      if (input === null) return;
-      const nextPrice = parseFloat(input.replace(',', '.').trim());
-      if (!Number.isFinite(nextPrice) || nextPrice <= 0) {
-        const m = document.getElementById('invActionMsg');
-        m.className = 'msg err';
-        m.textContent = 'Escribe un número mayor a 0.';
-        return;
-      }
-      item.price = nextPrice;
-      cart = cart.map(c => c.itemId === id ? { ...c, price: nextPrice } : c);
-      saveState();
-      renderCart();
-      const m = document.getElementById('invActionMsg');
-      m.className = 'msg';
-      m.textContent = `Precio de "${item.name}" cambiado a ${money(nextPrice)}.`;
-    }
-
-    function toggleManualFolderEditor(folderName) {
-      openManualEditorFolder = openManualEditorFolder === folderName ? null : folderName;
-      renderFolders();
-    }
-
-    function saveManualFolderPrices(folderName, encodedFolder) {
-      const m = document.getElementById('invActionMsg');
-      const inputs = document.querySelectorAll(`[data-folder-price-input="${encodedFolder}"]`);
-      const updatedMap = new Map();
-
-      for (const inp of inputs) {
-        const itemId = inp.getAttribute('data-item-id');
-        const val = parseFloat(String(inp.value || '').replace(',', '.').trim());
-        if (!Number.isFinite(val) || val <= 0) {
-          m.className = 'msg err';
-          m.textContent = 'Todos los precios manuales deben ser mayores a 0.';
-          return;
-        }
-        updatedMap.set(itemId, val);
-      }
-
-      state.items.forEach(item => {
-        if (item.folder === folderName && updatedMap.has(item.id)) {
-          item.price = updatedMap.get(item.id);
-        }
-      });
-
-      cart = cart.map(c => updatedMap.has(c.itemId) ? { ...c, price: updatedMap.get(c.itemId) } : c);
-      openManualEditorFolder = null;
-      saveState();
-      renderCart();
-
-      m.className = 'msg';
-      m.textContent = `Precios manuales guardados en "${folderName}".`;
-    }
-
-    function removeItem(id) {
-      const item = state.items.find(i => i.id === id);
-      if (!item) return;
-      if (!confirm(`¿Borrar "${item.name}" (${variantText(item)})?`)) return;
-      state.items = state.items.filter(i => i.id !== id);
-      cart = cart.filter(c => c.itemId !== id);
-      saveState();
-      renderCart();
-      const m = document.getElementById('invActionMsg');
-      m.className = 'msg';
-      m.textContent = `Se borró "${item.name}".`;
-    }
-
-    function computeFolderMetrics(items) {
-      let invested = 0;
-      let potentialGain = 0;
-      let units = 0;
-
-      items.forEach(item => {
-        const q = Math.max(0, Number(item.stock) || 0);
-        const c = Number(item.cost) || 0;
-        const p = Number(item.price) || 0;
-        units += q;
-        invested += c * q;
-        potentialGain += (p - c) * q;
-      });
-
-      return { invested, potentialGain, units };
-    }
-
-    function matchesSearch(item, qLower, subFilter) {
-      if (subFilter && (item.subfolder || '').toLowerCase() !== subFilter.toLowerCase()) {
-        return false;
-      }
-      if (!qLower) return true;
-
-      const cleanedQuery = qLower.replace(/^talla\s+/i, '').trim();
-      const haystack = [
-        item.name,
-        item.size,
-        item.version,
-        item.subfolder,
-        item.folder,
-        `talla ${item.size}`
-      ].join(' ').toLowerCase();
-
-      return haystack.includes(qLower) || (cleanedQuery && haystack.includes(cleanedQuery));
-    }
-
-    function renderFolders() {
-      const pills = document.getElementById('folderPills');
-      const listBox = document.getElementById('folderList');
-      const qLower = (document.getElementById('searchQuery').value || '').trim().toLowerCase();
-      const subFilter = document.getElementById('searchSubfolder').value || '';
-      const hasActiveSearch = Boolean(qLower || subFilter);
-
-      pills.innerHTML = '';
-      listBox.innerHTML = '';
-
-      const allBtn = document.createElement('button');
-      allBtn.className = 'f-pill' + (currentFolderFilter === 'TODAS' ? ' active' : '');
-      allBtn.textContent = `Todas (${state.items.length})`;
-      allBtn.onclick = () => { currentFolderFilter = 'TODAS'; renderFolders(); };
-      pills.appendChild(allBtn);
-
-      state.folders.forEach(f => {
-        const n = state.items.filter(i => i.folder === f).length;
-        const btn = document.createElement('button');
-        btn.className = 'f-pill' + (currentFolderFilter === f ? ' active' : '');
-        btn.textContent = `${f} (${n})`;
-        btn.onclick = () => { currentFolderFilter = f; renderFolders(); };
-        pills.appendChild(btn);
-      });
-
-      const targetFolders = currentFolderFilter === 'TODAS' ? state.folders : [currentFolderFilter];
-
-      targetFolders.forEach(f => {
-        const folderItemsAll = state.items.filter(i => i.folder === f);
-        const filteredItems = folderItemsAll.filter(it => matchesSearch(it, qLower, subFilter));
-
-        if (currentFolderFilter === 'TODAS' && !hasActiveSearch && folderItemsAll.length === 0) return;
-        if (hasActiveSearch && filteredItems.length === 0) return;
-
-        const displayItems = hasActiveSearch ? filteredItems : folderItemsAll;
-        const { invested, potentialGain, units } = computeFolderMetrics(displayItems);
-        const box = document.createElement('div');
-        box.className = 'folder-box';
-
-        const encodedF = encodeURIComponent(f);
-        const safeFolderArg = f.replace(/'/g, "\\'");
-        const isEditorOpen = openManualEditorFolder === f;
-        const subsForFolder = state.subfolders[f] || [];
-
-        let manualEditorHtml = '';
-        if (isEditorOpen && displayItems.length > 0) {
-          const rowsEditor = displayItems.map(item => `
-            <div class="manual-row">
-              <span><strong>${item.name}</strong> — <span class="muted">${variantText(item)}${item.subfolder ? ' · ' + item.subfolder : ''}</span></span>
-              <input
-                type="number"
-                step="0.01"
-                min="0.01"
-                class="manual-price-input"
-                data-folder-price-input="${encodedF}"
-                data-item-id="${item.id}"
-                value="${Number(item.price || 0)}"
-              />
-            </div>
-          `).join('');
-
-          manualEditorHtml = `
-            <div class="manual-folder-editor open">
-              <div class="muted" style="margin-bottom:8px;"><strong>Editar precios manuales de ${f}:</strong></div>
-              ${rowsEditor}
-              <div class="actions-row" style="margin-top:10px;">
-                <button class="mini-btn dark" onclick="saveManualFolderPrices('${safeFolderArg}', '${encodedF}')">Guardar precios</button>
-                <button class="mini-btn" onclick="toggleManualFolderEditor('${safeFolderArg}')">Cancelar</button>
-              </div>
-            </div>
-          `;
-        }
-
-        let rows = '';
-        if (displayItems.length === 0) {
-          rows = `<tr><td colspan="6" class="muted">Carpeta vacía.</td></tr>`;
-        } else {
-          displayItems.forEach(item => {
-            const low = item.stock <= 2 ? 'red-txt' : '';
-            const stText = item.stock === 0 ? '0 (Agotado)' : item.stock;
-            const subBadge = item.subfolder ? `<span class="sub-tag">${item.subfolder}</span>` : '';
-            rows += `
-              <tr>
-                <td><strong>${item.name}</strong>${subBadge}</td>
-                <td>${variantText(item)}</td>
-                <td>${money(item.cost)}</td>
-                <td><strong>${money(item.price)}</strong></td>
-                <td class="${low}">${stText}</td>
-                <td>
-                  <div class="actions-row">
-                    <button class="mini-btn price-btn" onclick="editPrice('${item.id}')">Precio</button>
-                    <button class="mini-btn" onclick="adjustStock('${item.id}', 1)">+1</button>
-                    <button class="mini-btn" onclick="adjustStock('${item.id}', 5)">+5</button>
-                    <button class="mini-btn del" onclick="removeItem('${item.id}')">Borrar</button>
-                  </div>
-                </td>
-              </tr>
-            `;
-          });
-        }
-
-        const subsSummary = subsForFolder.length > 0
-          ? `<div class="muted" style="margin-bottom:10px;">Subcarpetas: ${subsForFolder.map(s => `<span class="sub-tag">${s}</span>`).join(' ')}</div>`
-          : '';
-
-        box.innerHTML = `
-          <div class="folder-title-bar">
-            <span class="folder-name-txt">${f}</span>
-            <div class="folder-header-right">
-              ${displayItems.length > 0 ? `<button class="mini-btn bulk-folder-btn" onclick="toggleManualFolderEditor('${safeFolderArg}')">${isEditorOpen ? 'Cerrar edición' : 'Cambiar precios carpeta'}</button>` : ''}
-              <span class="f-count">${units} und. · ${displayItems.length} ref.</span>
-            </div>
-          </div>
-          ${subsSummary}
-          ${manualEditorHtml}
-          <div class="folder-totals-grid">
-            <div class="folder-metric">
-              <div class="folder-metric-lbl">Total invertido</div>
-              <div class="folder-metric-val">${money(invested)}</div>
-            </div>
-            <div class="folder-metric gain">
-              <div class="folder-metric-lbl">Ganancia a conseguir</div>
-              <div class="folder-metric-val">${money(potentialGain)}</div>
-            </div>
-          </div>
-          <table>
-            <thead>
-              <tr>
-                <th>Equipo / Producto</th>
-                <th>Talla / Versión</th>
-                <th>Costo</th>
-                <th>Precio</th>
-                <th>Stock</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody>${rows}</tbody>
-          </table>
-        `;
-        listBox.appendChild(box);
-      });
-
-      if (listBox.innerHTML === '') {
-        listBox.innerHTML = hasActiveSearch
-          ? '<div class="muted">No se encontraron productos con ese filtro o búsqueda.</div>'
-          : '<div class="muted">Aún no hay mercancía registrada. Ve a "Guardar mercancía" para agregar.</div>';
-      }
-    }
-
-    function saveBcvRate() {
-      const val = parseFloat(String(document.getElementById('bcvRateInput').value || '').replace(',', '.').trim());
-      state.bcvRate = Number.isFinite(val) && val > 0 ? val : 0;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {}
-      calcBcv();
-    }
-
-    function calcBcv() {
-      const rateInput = document.getElementById('bcvRateInput');
-      if (document.activeElement !== rateInput && state.bcvRate > 0) {
-        rateInput.value = String(state.bcvRate);
-      }
-
-      const usd = parseFloat(String(document.getElementById('bcvUsdAmount').value || '').replace(',', '.').trim()) || 0;
-      const rate = parseFloat(String(rateInput.value || '').replace(',', '.').trim()) || 0;
-      const resEl = document.getElementById('bcvBsResult');
-      const fText = document.getElementById('bcvFormulaText');
-
-      if (rate <= 0) {
-        resEl.textContent = 'Bs. 0,00';
-        fText.textContent = 'Escribe la tasa BCV del día para calcular.';
-        return;
-      }
-
-      const totalBs = usd * rate;
-      resEl.textContent = formatBs(totalBs);
-      fText.textContent = `$${usd.toFixed(2)} × Bs. ${rate.toFixed(4)} = ${formatBs(totalBs)}`;
-    }
-
-    function addExpense() {
-      const msg = document.getElementById('expMsg');
-      msg.className = 'msg';
-      msg.textContent = '';
-
-      const concept = document.getElementById('expConcept').value.trim();
-      const amount = parseFloat(document.getElementById('expAmount').value || '0');
-
-      if (!concept || amount <= 0) {
-        msg.className = 'msg err';
-        msg.textContent = 'Escribe concepto y monto mayor a 0.';
-        return;
-      }
-
-      state.expenses.unshift({
-        id: String(Date.now()),
-        date: todayISO(),
-        time: nowHM(),
-        concept,
-        amount
-      });
-
-      document.getElementById('expConcept').value = '';
-      document.getElementById('expAmount').value = '';
-      saveState();
-      msg.textContent = `Gasto guardado (${money(amount)}).`;
-    }
-
-    function deleteExpense(id) {
-      state.expenses = state.expenses.filter(e => e.id !== id);
-      saveState();
-    }
-
-    function addDebt() {
-      const msg = document.getElementById('debtMsg');
-      msg.className = 'msg';
-      msg.textContent = '';
-
-      const debtor = document.getElementById('debtorName').value.trim();
-      const amount = parseFloat(document.getElementById('debtAmount').value || '0');
-      const profit = parseFloat(document.getElementById('debtGain').value || '0');
-      const note = document.getElementById('debtNote').value.trim();
-
-      if (!debtor || amount <= 0) {
-        msg.className = 'msg err';
-        msg.textContent = 'Escribe quién debe y un monto mayor a 0.';
-        return;
-      }
-
-      state.debts.unshift({
-        id: String(Date.now()),
-        debtor,
-        amount,
-        profit: Math.max(0, profit),
-        note,
-        paid: false
-      });
-
-      document.getElementById('debtorName').value = '';
-      document.getElementById('debtAmount').value = '';
-      document.getElementById('debtGain').value = '';
-      document.getElementById('debtNote').value = '';
-      saveState();
-      msg.textContent = `Deuda anotada para ${debtor}.`;
-    }
-
-    function markPaid(id) {
-      const d = state.debts.find(x => x.id === id);
-      if (!d || d.paid) return;
-      d.paid = true;
-      state.sales.unshift({
-        id: String(Date.now()),
-        date: todayISO(),
-        time: nowHM(),
-        label: `Cobro deuda: ${d.debtor}${d.note ? ' (' + d.note + ')' : ''}`,
-        qty: 1,
-        total: d.amount,
-        profit: d.profit || 0
-      });
-      saveState();
-    }
-
-    function renderDebts() {
-      const tbody = document.getElementById('debtsBody');
-      tbody.innerHTML = '';
-      const pending = state.debts.filter(d => !d.paid);
-
-      if (pending.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="3" class="muted">Sin deudas pendientes.</td></tr>';
-        return;
-      }
-
-      pending.forEach(d => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td><strong>${d.debtor}</strong>${d.note ? '<div class="muted">' + d.note + '</div>' : ''}</td>
-          <td><strong>${money(d.amount)}</strong></td>
-          <td><button class="mini-btn dark" onclick="markPaid('${d.id}')">Cobrado</button></td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function renderLists() {
-      const sBody = document.getElementById('salesBody');
-      const eBody = document.getElementById('expensesBody');
-      const ehBody = document.getElementById('expensesHistBody');
-
-      sBody.innerHTML = '';
-      eBody.innerHTML = '';
-      ehBody.innerHTML = '';
-
-      const todayS = state.sales.filter(s => s.date === todayISO());
-      const todayE = state.expenses.filter(e => e.date === todayISO());
-
-      if (todayS.length === 0) {
-        sBody.innerHTML = '<tr><td colspan="4" class="muted">Sin ventas hoy.</td></tr>';
-      } else {
-        todayS.forEach(s => {
-          const tr = document.createElement('tr');
-          tr.innerHTML = `<td>${s.time}</td><td>${s.label}</td><td>${s.qty}</td><td><strong>${money(s.total)}</strong></td>`;
-          sBody.appendChild(tr);
-        });
-      }
-
-      if (todayE.length === 0) {
-        eBody.innerHTML = '<tr><td colspan="4" class="muted">Sin gastos hoy.</td></tr>';
-        ehBody.innerHTML = '<tr><td colspan="3" class="muted">Sin gastos hoy.</td></tr>';
-      } else {
-        todayE.forEach(e => {
-          const r1 = document.createElement('tr');
-          r1.innerHTML = `
-            <td>${e.time}</td>
-            <td>${e.concept}</td>
-            <td><span class="red-txt">${money(e.amount)}</span></td>
-            <td><button class="mini-btn del" onclick="deleteExpense('${e.id}')">Borrar</button></td>
-          `;
-          eBody.appendChild(r1);
-
-          const r2 = document.createElement('tr');
-          r2.innerHTML = `<td>${e.time}</td><td>${e.concept}</td><td><span class="red-txt">${money(e.amount)}</span></td>`;
-          ehBody.appendChild(r2);
-        });
-      }
-    }
-
-    function exportData() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `respaldo-redcard-${todayISO()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function importData(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const p = JSON.parse(reader.result);
-          if (Array.isArray(p.items) && Array.isArray(p.sales)) {
-            const folders = normalizeFoldersList(p.folders);
-            const subfolders = {};
-            folders.forEach(f => {
-              const arr = Array.isArray(p.subfolders && p.subfolders[f]) ? p.subfolders[f] : [];
-              subfolders[f] = [...new Set(arr.map(s => String(s || '').trim()).filter(Boolean))];
-            });
-            state = {
-              folders,
-              subfolders,
-              bcvRate: Number(p.bcvRate) || 0,
-              items: p.items.map(i => {
-                const matchedFolder = folders.find(x => x.toLowerCase() === String(i.folder || '').trim().toLowerCase()) || 'Futbol';
-                return {
-                  ...i,
-                  folder: matchedFolder,
-                  subfolder: String(i.subfolder || '').trim(),
-                  version: i.version !== undefined ? i.version : '',
-                  cost: Number(i.cost) || 0,
-                  price: Number(i.price) || 0,
-                  stock: Math.max(0, parseInt(i.stock || '0', 10))
-                };
-              }),
-              sales: p.sales,
-              debts: Array.isArray(p.debts) ? p.debts : [],
-              expenses: Array.isArray(p.expenses) ? p.expenses : []
-            };
-            saveState();
-            alert('Copia recuperada.');
-          } else {
-            alert('Archivo no válido.');
-          }
-        } catch {
-          alert('No se pudo leer el archivo.');
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
-    }
-
-    function renderAll(animate = false) {
-      syncFolderSelectors();
-      renderPortada(animate);
-      renderSaleFlow();
-      renderFolders();
-      renderDebts();
-      renderLists();
-      calcBcv();
-    }
-
-    renderAll(false);
-    renderCart();
-  </script>
-</body>
-</html>
+    function renderSearchResults() {
+      const box = document.getElementById('searchResultsBox');
+      const q = activeSearchTerm.trim().to
