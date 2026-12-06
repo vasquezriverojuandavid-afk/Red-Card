@@ -1,336 +1,67 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Red Card</title>
-  <style>
-    :root {
-      --bg: #e6e6e6;
-      --card: #ffffff;
-      --ink: #09090b;
-      --muted: #52525b;
-      --red: #dc2626;
-      --red-dark: #991b1b;
-      --red-bg: #fef2f2;
-      --red-border: #fca5a5;
-      --line: #d4d4d8;
-    }
-
-    * {
-      box-sizing: border-box;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      min-height: 100vh;
-    }
-
-    .top-nav {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: var(--ink);
-      color: #ffffff;
-      border-bottom: 3px solid var(--red);
-      padding: 10px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .brand-btn {
-      background: transparent;
-      border: none;
-      color: #ffffff;
-      padding: 4px 6px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-align: left;
-    }
-
-    .card-badge {
-      width: 22px;
-      height: 30px;
-      background: var(--red);
-      border-radius: 4px;
-      border: 2px solid #ffffff;
-      transform: skewX(-8deg);
-      flex-shrink: 0;
-    }
-
-    .brand-name {
-      font-weight: 900;
-      font-size: 1.05rem;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      line-height: 1.1;
-    }
-
-    .brand-sub {
-      font-size: 0.75rem;
-      color: #a1a1aa;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .nav-pill {
-      background: #18181b;
-      color: #ffffff;
-      border: 1px solid #3f3f46;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .nav-pill:hover {
-      border-color: var(--red);
-    }
-
-    .nav-pill.active {
-      background: var(--red);
-      border-color: var(--red);
-      color: #ffffff;
-    }
-
-    .nav-pill.ghost {
-      background: #ffffff;
-      color: var(--ink);
-      border-color: #ffffff;
-    }
-
-    .tools-drawer {
-      display: none;
-      background: #111114;
-      color: #ffffff;
-      border-bottom: 2px solid var(--red);
-      padding: 14px 16px 18px;
-    }
-
-    .tools-drawer.open {
-      display: block;
-      animation: drawerSlide 0.22s ease-out both;
-    }
-
-    @keyframes drawerSlide {
-      from {
-        opacity: 0;
-        transform: translateY(-6px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .tools-drawer-inner {
-      max-width: 920px;
-      margin: 0 auto;
-    }
-
-    .tools-drawer-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #d4d4d8;
-    }
-
-    .tools-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 8px;
-    }
-
-    .tool-tile {
-      background: #1c1c21;
-      border: 1px solid #3f3f46;
-      border-left: 3px solid var(--red);
-      border-radius: 10px;
-      padding: 10px 12px;
-      color: #ffffff;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .tool-tile:hover {
-      background: #27272d;
-      border-color: var(--red);
-    }
-
-    .tool-tile strong {
-      display: block;
-      font-size: 0.88rem;
-      font-weight: 800;
-    }
-
-    .tool-tile span {
-      display: block;
-      font-size: 0.74rem;
-      color: #a1a1aa;
-      margin-top: 2px;
-    }
-
-    .container {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 24px 16px 54px;
-    }
-
-    .alert-box {
-      display: none;
-      background: var(--red-bg);
-      border: 1px solid var(--red-border);
-      border-left: 5px solid var(--red);
-      color: var(--red-dark);
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 0.86rem;
-      font-weight: 700;
-      margin-bottom: 16px;
-    }
-
-    .screen {
-      display: none;
-    }
-
-    .screen.active {
-      display: block;
-    }
-
-    .portada-frame {
-      background: var(--ink);
-      color: #ffffff;
-      border-radius: 22px;
-      padding: 28px 24px;
-      border: 2px solid var(--ink);
-      border-top: 6px solid var(--red);
-      box-shadow: 0 18px 40px rgba(9, 9, 11, 0.16);
-    }
-
-    .portada-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 22px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid #27272a;
-    }
-
-    .portada-title {
-      margin: 0;
-      font-size: 1.5rem;
-      font-weight: 900;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
-    }
-
-    .portada-date {
-      font-size: 0.85rem;
-      color: #d4d4d8;
-      font-weight: 600;
-    }
-
-    .balance-square {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      background: #141417;
-      border: 1px solid #27272a;
-      border-radius: 16px;
-      overflow: hidden;
-    }
-
-    @media (max-width: 620px) {
-      .balance-square {
-        grid-template-columns: 1fr;
-      }
-      .balance-cell + .balance-cell {
-        border-left: none;
-        border-top: 1px solid #27272a;
-      }
-    }
-
-    .balance-cell {
-      padding: 22px 18px;
-    }
-
-    .balance-cell + .balance-cell {
-      border-left: 1px solid #27272a;
-    }
-
-    .balance-cell.profit-cell {
-      background: #1f0a0c;
-    }
-
-    .balance-label {
-      font-size: 0.78rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #a1a1aa;
-    }
-
-    .balance-cell.profit-cell .balance-label {
-      color: #fca5a5;
-    }
-
-    .balance-amount {
-      font-size: 1.95rem;
-      font-weight: 900;
-      margin-top: 8px;
-      color: #ffffff;
-      letter-spacing: -0.02em;
-    }
-
-    .balance-amount.gasto {
-      color: #ef4444;
-    }
-
-    .balance-amount.negativo {
-      color: #f87171;
-    }
-
-    .panel-card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 22px;
-      margin-bottom: 16px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
-    }
-
-    .panel-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 16px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid var(--ink);
-      flex-wrap: wrap;
-    }
-
-    .panel-head h2 {
-      margin: 0;
-      font-size: 1.25rem;
-      font
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>Red Card</title><style>:root{--bg:#e6e6e6;--card:#fff;--ink:#09090b;--muted:#52525b;--red:#dc2626;--red-dark:#991b1b;--red-bg:#fef2f2;--red-border:#fca5a5;--line:#d4d4d8}*{box-sizing:border-box;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh}.top-nav{position:sticky;top:0;z-index:40;background:var(--ink);color:#fff;border-bottom:3px solid var(--red);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.brand-btn{background:transparent;border:none;color:#fff;padding:4px 6px;cursor:pointer;display:flex;align-items:center;gap:10px;text-align:left}.card-badge{width:22px;height:30px;background:var(--red);border-radius:4px;border:2px solid #fff;transform:skewX(-8deg);flex-shrink:0}.brand-name{font-weight:900;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;line-height:1.1}.brand-sub{font-size:.75rem;color:#a1a1aa}.nav-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.nav-pill{background:#18181b;color:#fff;border:1px solid #3f3f46;padding:8px 12px;border-radius:8px;font-size:.82rem;font-weight:800;cursor:pointer}.nav-pill:hover{border-color:var(--red)}.nav-pill.active{background:var(--red);border-color:var(--red);color:#fff}.nav-pill.ghost{background:#fff;color:var(--ink);border-color:#fff}.tools-drawer{display:none;background:#111114;color:#fff;border-bottom:2px solid var(--red);padding:14px 16px 18px}.tools-drawer.open{display:block}.tools-drawer-inner{max-width:920px;margin:0 auto}.tools-drawer-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#d4d4d8}.tools-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.tool-tile{background:#1c1c21;border:1px solid #3f3f46;border-left:3px solid var(--red);border-radius:10px;padding:10px 12px;color:#fff;text-align:left;cursor:pointer}.tool-tile:hover{background:#27272d;border-color:var(--red)}.tool-tile strong{display:block;font-size:.88rem;font-weight:800}.tool-tile span{display:block;font-size:.74rem;color:#a1a1aa;margin-top:2px}.container{max-width:920px;margin:0 auto;padding:24px 16px 54px}.alert-box{display:none;background:var(--red-bg);border:1px solid var(--red-border);border-left:5px solid var(--red);color:var(--red-dark);padding:12px 14px;border-radius:10px;font-size:.86rem;font-weight:700;margin-bottom:16px}.screen{display:none}.screen.active{display:block}.portada-frame{background:var(--ink);color:#fff;border-radius:22px;padding:28px 24px;border:2px solid var(--ink);border-top:6px solid var(--red);box-shadow:0 18px 40px rgba(9,9,11,.16)}.portada-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid #27272a}.portada-title{margin:0;font-size:1.5rem;font-weight:900;letter-spacing:.02em;text-transform:uppercase}.portada-date{font-size:.85rem;color:#d4d4d8;font-weight:600}.balance-square{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#141417;border:1px solid #27272a;border-radius:16px;overflow:hidden}@media(max-width:620px){.balance-square{grid-template-columns:1fr}.balance-cell+.balance-cell{border-left:none;border-top:1px solid #27272a}}.balance-cell{padding:22px 18px}.balance-cell+.balance-cell{border-left:1px solid #27272a}.balance-cell.profit-cell{background:#1f0a0c}.balance-label{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#a1a1aa}.balance-cell.profit-cell .balance-label{color:#fca5a5}.balance-amount{font-size:1.95rem;font-weight:900;margin-top:8px;color:#fff;letter-spacing:-.02em}.balance-amount.gasto{color:#ef4444}.balance-amount.negativo{color:#f87171}.panel-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px;box-shadow:0 8px 24px rgba(0,0,0,.05)}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid var(--ink);flex-wrap:wrap}.panel-head h2{margin:0;font-size:1.25rem;font-weight:900;text-transform:uppercase}h3{margin:18px 0 10px;font-size:.98rem;font-weight:800}.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}label{display:block;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;color:var(--ink)}input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fafafa;color:var(--ink);font-size:.95rem}input:focus,select:focus,textarea:focus{outline:none;background:#fff;border-color:var(--red)}textarea{min-height:88px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85rem}.btn{width:100%;padding:12px 16px;border:none;border-radius:10px;font-size:.95rem;font-weight:800;cursor:pointer;margin-top:12px}.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:var(--red-dark)}.btn-black{background:var(--ink);color:#fff}.btn-black:hover{background:#27272a}.mini-btn{background:#fff;color:var(--ink);border:1px solid var(--line);padding:6px 10px;border-radius:8px;font-size:.8rem;font-weight:800;cursor:pointer}.mini-btn:hover{background:#f4f4f5}.mini-btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}.mini-btn.red-solid{background:var(--red);color:#fff;border-color:var(--red)}.mini-btn.price-btn{background:var(--red-bg);color:var(--ink);border-color:var(--red-border)}.mini-btn.price-btn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}.mini-btn.bulk-folder-btn{background:var(--ink);color:#fff;border-color:var(--ink)}.mini-btn.bulk-folder-btn:hover{background:var(--red);border-color:var(--red)}.mini-btn.del{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}.mini-btn.del:hover{background:var(--red);color:#fff}.simple-search-box,.folder-creator-box{background:#fafafa;border:1px solid var(--ink);border-radius:14px;padding:14px;margin-bottom:14px}.folder-creator-box{border-color:var(--line)}.search-row{display:flex;gap:8px;flex-wrap:wrap}.search-row input{flex:1 1 200px}.search-results-card,.folder-box{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;background:#fff;overflow-x:auto}.search-results-card{border:2px solid var(--ink);border-left:6px solid var(--red);margin-bottom:16px;margin-top:0}.folder-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.f-pill{padding:7px 12px;border-radius:999px;border:1px solid var(--ink);background:#fff;color:var(--ink);font-size:.8rem;font-weight:800;cursor:pointer}.f-pill.active{background:var(--red);border-color:var(--red);color:#fff}.folder-title-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px;margin-bottom:12px;border-bottom:2px solid var(--ink);flex-wrap:wrap}.folder-name-txt{font-size:1.05rem;font-weight:900}.folder-header-right,.actions-row,.backup-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.f-count{background:var(--ink);color:#fff;font-size:.76rem;font-weight:800;padding:3px 10px;border-radius:999px}.manual-folder-editor{display:none;margin-bottom:14px;padding:14px;border-radius:12px;border:1px solid var(--ink);background:#fafafa}.manual-folder-editor.open{display:block}.manual-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}.manual-row:last-of-type{border-bottom:none}.manual-price-input{width:120px;padding:7px 10px;border-radius:8px;border:1px solid var(--ink);background:#fff;font-weight:800}.folder-totals-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px}.folder-metric{background:#fafafa;border:1px solid var(--line);border-radius:12px;padding:12px 14px}.folder-metric.gain{background:var(--ink);color:#fff;border-color:var(--ink);border-left:4px solid var(--red)}.folder-metric-lbl{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.folder-metric.gain .folder-metric-lbl{color:#fca5a5}.folder-metric-val{font-size:1.25rem;font-weight:900;margin-top:4px}.sub-tag{display:inline-block;background:#f4f4f5;border:1px solid var(--line);color:var(--ink);font-size:.74rem;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px}.bcv-result-box{margin-top:14px;background:var(--ink);color:#fff;border-left:5px solid var(--red);border-radius:14px;padding:16px}.bcv-big{font-size:1.85rem;font-weight:900;margin-top:6px}.cart-box{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fafafa}.cart-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.88rem}.cart-item:last-child{border-bottom:none}.sale-total-bar{margin-top:12px;background:var(--ink);color:#fff;border-left:5px solid var(--red);border-radius:12px;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-weight:800}table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.88rem;min-width:480px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line)}th{font-size:.76rem;text-transform:uppercase;color:var(--muted)}.red-txt{color:var(--red);font-weight:800}.muted{color:var(--muted);font-size:.86rem}.msg{margin-top:10px;font-size:.88rem;font-weight:800;color:var(--ink);min-height:20px}.msg.err{color:var(--red)}details{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fafafa}summary{font-weight:800;cursor:pointer;font-size:.9rem}</style></head><body>
+<header class="top-nav"><button type="button" class="brand-btn" onclick="openScreen('portada')"><span class="card-badge"></span><span><span class="brand-name">Red Card</span><br/><span class="brand-sub">Portada</span></span></button><nav class="nav-links" aria-label="Navegación principal"><button type="button" class="nav-pill active" id="nav-portada" onclick="openScreen('portada')">Portada</button><button type="button" class="nav-pill" id="nav-venta" onclick="openScreen('venta')">Anotar venta</button><button type="button" class="nav-pill" id="nav-herramientas" onclick="toggleToolsDrawer()">Herramientas ▾</button></nav><div class="backup-group"><button type="button" class="nav-pill ghost" onclick="exportData()">Guardar copia</button><button type="button" class="nav-pill" onclick="document.getElementById('importFile').click()">Recuperar copia</button><input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)"/></div></header>
+<div id="toolsDrawer" class="tools-drawer"><div class="tools-drawer-inner"><div class="tools-drawer-top"><span>Herramientas</span><button type="button" class="mini-btn" onclick="toggleToolsDrawer(false)">Cerrar ✕</button></div><div class="tools-grid"><button type="button" class="tool-tile" onclick="selectTool('guardar-mercancia')"><strong>Guardar mercancía</strong><span>Añadir productos o lotes</span></button><button type="button" class="tool-tile" onclick="selectTool('ver-inventario')"><strong>Ver inventario</strong><span>Carpetas, subcarpetas y buscador</span></button><button type="button" class="tool-tile" onclick="selectTool('deudores')"><strong>Deudores</strong><span>Cuentas por cobrar</span></button><button type="button" class="tool-tile" onclick="selectTool('gastos')"><strong>Gastos</strong><span>Salidas y compras del día</span></button><button type="button" class="tool-tile" onclick="selectTool('historial')"><strong>Historial</strong><span>Ventas y gastos de hoy</span></button><button type="button" class="tool-tile" onclick="selectTool('bcv')"><strong>Calculadora BCV</strong><span>Dólares a bolívares</span></button></div></div></div>
+<main class="container">
+<div id="storageAlert" class="alert-box">Tu navegador no está guardando datos localmente. Usa "Guardar copia" para respaldar.</div>
+<section id="screen-portada" class="screen active"><div class="portada-frame"><div class="portada-top"><h1 class="portada-title">Red Card</h1><span class="portada-date" id="todayText"></span></div><div class="balance-square"><div class="balance-cell"><div class="balance-label">Ingreso</div><div class="balance-amount" id="valIngreso">$0.00</div></div><div class="balance-cell"><div class="balance-label">Gasto</div><div class="balance-amount gasto" id="valGasto">$0.00</div></div><div class="balance-cell profit-cell"><div class="balance-label">Ganancia</div><div class="balance-amount" id="valGanancia">$0.00</div></div></div></div></section>
+<section id="screen-venta" class="screen"><div class="panel-card"><div class="panel-head"><h2>Anotar venta</h2><button type="button" class="mini-btn dark" onclick="openScreen('portada')">← Portada</button></div><div class="grid-3"><div><label for="saleFolder">1. Carpeta</label><select id="saleFolder" onchange="onFolderChange()"></select></div><div><label for="saleTeam">2. Equipo / Producto</label><select id="saleTeam" onchange="onTeamChange()"></select></div><div><label for="saleItem">3. Talla / Versión</label><select id="saleItem"></select></div></div><div class="grid-2" style="margin-top:12px;"><div><label for="saleQty">Cantidad</label><input type="number" id="saleQty" min="1" value="1"/></div><div style="display:flex;align-items:flex-end;"><button type="button" class="btn btn-black" style="margin-top:0;" onclick="addToCart()">+ Agregar prenda</button></div></div><div class="cart-box"><div class="muted"><strong>En esta venta:</strong></div><div id="cartList" class="muted" style="margin-top:6px;">Sin prendas agregadas.</div></div><div class="sale-total-bar"><span>Total: <span id="cartTotal">$0.00</span></span><span id="cartGain" style="color:#fca5a5;font-size:.86rem;"></span></div><button type="button" class="btn btn-red" onclick="saveSale()">Guardar venta</button><div class="msg" id="saleMsg"></div></div></section>
+<section id="screen-guardar-mercancia" class="screen"><div class="panel-card"><div class="panel-head"><h2>Guardar mercancía</h2><div class="actions-row"><button type="button" class="mini-btn" onclick="openScreen('ver-inventario')">Ver inventario →</button><button type="button" class="mini-btn dark" onclick="openScreen('portada')">← Portada</button></div></div><div class="grid-3"><div><label for="itemFolder">Carpeta</label><select id="itemFolder" onchange="syncSubfolderSelect('itemFolder','itemSubfolder')"></select></div><div><label for="itemSubfolder">Subcarpeta (opcional)</label><select id="itemSubfolder"></select></div><div><label for="itemName">Equipo / Producto</label><input type="text" id="itemName" placeholder="Ej. Real Madrid / Leones"/></div><div><label for="itemSize">Talla</label><input type="text" id="itemSize" placeholder="Ej. S / M / L / 32"/></div><div><label for="itemVersion">Modelo / Versión (opcional)</label><input type="text" id="itemVersion" placeholder="Ej. Local / Visitante"/></div><div><label for="itemCost">Costo unitario ($)</label><input type="number" id="itemCost" min="0" step="0.01" placeholder="0.00"/></div><div><label for="itemPrice">Precio de venta ($)</label><input type="number" id="itemPrice" min="0" step="0.01" placeholder="0.00"/></div><div><label for="itemQty">Unidades</label><input type="number" id="itemQty" min="0" value="1"/></div></div><button type="button" class="btn btn-red" onclick="saveItem()">Guardar mercancía</button><div class="msg" id="stockMsg"></div><details><summary>Carga rápida por lista</summary><p class="muted" style="margin:8px 0;">Una línea: <code>Carpeta, Equipo/Producto, Talla, Versión, Costo, Precio, Unidades, Subcarpeta(opcional)</code></p><textarea id="bulkText" placeholder="Futbol, Real Madrid, S, Local, 12, 25, 4, Real Madrid"></textarea><button type="button" class="btn btn-black" onclick="importBulk()">Cargar lista</button></details></div></section>
+<section id="screen-ver-inventario" class="screen"><div class="panel-card"><div class="panel-head"><h2>Ver inventario</h2><div class="actions-row"><button type="button" class="mini-btn" onclick="openScreen('guardar-mercancia')">+ Guardar mercancía</button><button type="button" class="mini-btn dark" onclick="openScreen('portada')">← Portada</button></div></div><div class="simple-search-box"><label for="searchInput">Buscar equipo o producto</label><div class="search-row"><input type="text" id="searchInput" placeholder="Ej. Real Madrid, Leones..." onkeydown="if(event.key==='Enter'){runSimpleSearch();}"/><button type="button" class="mini-btn red-solid" onclick="runSimpleSearch()">Buscar</button><button type="button" class="mini-btn" onclick="clearSimpleSearch()">Limpiar</button></div></div><div id="searchResultsBox"></div><div class="folder-creator-box"><div class="grid-3"><div><label for="newFolderName">Nueva carpeta</label><input type="text" id="newFolderName" placeholder="Ej. Gorras"/></div><div><label for="subTargetFolder">Carpeta padre</label><select id="subTargetFolder"></select></div><div><label for="newSubfolderName">Nueva subcarpeta</label><input type="text" id="newSubfolderName" placeholder="Ej. Real Madrid"/></div></div><div class="actions-row" style="margin-top:10px;"><button type="button" class="mini-btn dark" onclick="createFolder()">+ Crear carpeta</button><button type="button" class="mini-btn" onclick="createSubfolder()">+ Crear subcarpeta</button></div></div><div id="folderPills" class="folder-filters"></div><div class="msg" id="invActionMsg"></div><div id="folderList"></div></div></section>
+<section id="screen-bcv" class="screen"><div class="panel-card"><div class="panel-head"><h2>Calculadora BCV</h2><button type="button" class="mini-btn dark" onclick="openScreen('portada')">← Portada</button></div><p class="muted" style="margin-top:0;">Calcula el monto en bolívares según la tasa del día.</p><div class="grid-2"><div><label for="bcvUsdAmount">Monto en dólares ($)</label><input type="number" id="bcvUsdAmount" min="0" step="0.01" value="25" oninput="calcBcv()"/></div><div><label for="bcvRateInput">Tasa BCV del día (Bs. por $1)</label><input type="number" id="bcvRateInput" min="0.01" step="0.0001" placeholder="Ej. 936.35" oninput="saveBcvRate()"/></div></div><div class="bcv-result-box"><div class="muted" style="color:#fca5a5;"><strong>Equivalente en bolívares (BCV)</strong></div><div class="bcv-big" id="bcvBsResult">Bs. 0,00</div><div class="muted" id="bcvFormulaText" style="color:#d4d4d8;margin-top:4px;">Ingresa la tasa del día para calcular.</div></div></div></section>
+<section id="screen-deudores" class="screen"><div class="panel-card"><div class="panel-head"><h2>Deudores</h2><button type="button" class="mini-btn dark" onclick="openScreen('portada')">← Portada</button></div><div class="grid-2"><div><label for="debtorName">Quién debe</label><input type="text" id="debtorName" placeholder="Nombre"/></div><div><label for="debtAmount">Monto pendiente</label><input type="number" id="debtAmount" min="0.01" step="0.01" placeholder="0.00"/></div><div><label for="debtGain">Ganancia al cobrar (opcional)</label><input type="number" id="debtGain" min="0" step="0.01" placeholder="0.00"/></div><div><label for="debtNote">Detalle (opcional)</label><input type="text" id="debtNote" placeholder="Prenda / nota"/></div></div><button type="button" class="btn btn-red" onclick="addDebt()">Guardar deuda</button><div class="msg" id="debtMsg"></div><h3>Por cobrar</h3><table><thead><tr><th>Persona</th><th>Monto</th><th>Acción</th></tr></thead><tbody id="debtsBody"></tbody></table></div></section>
+<section id="screen-gastos" class="screen"><div class="panel-card"><div class="panel-head"><h2>Gastos</h2><button type="button" class="mini-btn dark" onclick="openScreen('portada')">← Portada</button></div><div class="grid-2"><div><label for="expConcept">Concepto</label><input type="text" id="expConcept" placeholder="Ej. Pasaje, bolsas"/></div><div><label for="expAmount">Monto</label><input type="number" id="expAmount" min="0.01" step="0.01" placeholder="0.00"/></div></div><button type="button" class="btn btn-red" onclick="addExpense()">Guardar gasto</button><div class="msg" id="expMsg"></div><h3>Gastos de hoy</h3><table><thead><tr><th>Hora</th><th>Concepto</th><th>Monto</th><th>Acción</th></tr></thead><tbody id="expensesBody"></tbody></table></div></section>
+<section id="screen-historial" class="screen"><div class="panel-card"><div class="panel-head"><h2>Historial</h2><button type="button" class="mini-btn dark" onclick="openScreen('portada')">← Portada</button></div><h3>Ventas y cobros de hoy</h3><table><thead><tr><th>Hora</th><th>Detalle</th><th>Cant.</th><th>Total</th></tr></thead><tbody id="salesBody"></tbody></table><h3>Gastos de hoy</h3><table><thead><tr><th>Hora</th><th>Concepto</th><th>Monto</th></tr></thead><tbody id="expensesHistBody"></tbody></table></div></section>
+</main>
+<script>
+const STORAGE_KEY='redcard_portada_v3',BASE_FOLDERS=['Formula 1','Chemises deportivas','Baggys','Shorts','Futbol','Futbol en promocion','Beisbol botones','Beisbol tipo franelas','Chaquetas corta viento'],defaultData={folders:[...BASE_FOLDERS],subfolders:{},bcvRate:0,items:[],sales:[],debts:[],expenses:[]};
+let state=loadState(),cart=[],currentFolderFilter='TODAS',openManualEditorFolder=null,activeSearchTerm='';
+try{localStorage.setItem('__rc_v3__','1');localStorage.removeItem('__rc_v3__');}catch{document.getElementById('storageAlert').style.display='block';}
+function normalizeFoldersList(r){const m=[...BASE_FOLDERS];(Array.isArray(r)&&r.length?r:BASE_FOLDERS).forEach(f=>{const c=String(f||'').trim();if(c&&!m.some(x=>x.toLowerCase()===c.toLowerCase()))m.push(c);});return m;}
+function loadState(){try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return JSON.parse(JSON.stringify(defaultData));const p=JSON.parse(raw),folders=normalizeFoldersList(p.folders),subfolders={};folders.forEach(f=>{const a=Array.isArray(p.subfolders&&p.subfolders[f])?p.subfolders[f]:[];subfolders[f]=[...new Set(a.map(s=>String(s||'').trim()).filter(Boolean))];});return{folders,subfolders,bcvRate:Number(p.bcvRate)||0,items:Array.isArray(p.items)?p.items.map(i=>({id:i.id||String(Date.now()+Math.random()),folder:folders.find(x=>x.toLowerCase()===String(i.folder||'').trim().toLowerCase())||'Futbol',subfolder:String(i.subfolder||'').trim(),name:String(i.name||'').trim(),size:String(i.size||'Única').trim(),version:String(i.version||'').trim(),cost:Number(i.cost)||0,price:Number(i.price)||0,stock:Math.max(0,parseInt(i.stock||'0',10))})):[],sales:Array.isArray(p.sales)?p.sales:[],debts:Array.isArray(p.debts)?p.debts:[],expenses:Array.isArray(p.expenses)?p.expenses:[]};}catch{return JSON.parse(JSON.stringify(defaultData));}}
+function saveState(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));document.getElementById('storageAlert').style.display='none';}catch{document.getElementById('storageAlert').style.display='block';}renderAll();}
+function toggleToolsDrawer(f){const d=document.getElementById('toolsDrawer');if(!d)return;const o=typeof f==='boolean'?f:!d.classList.contains('open');d.classList.toggle('open',o);}
+function selectTool(s){toggleToolsDrawer(false);openScreen(s);}
+function todayISO(){return new Date().toISOString().slice(0,10);}
+function nowHM(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+function money(n){return '$'+Number(n||0).toFixed(2);}
+function formatBs(n){return 'Bs. '+Number(n||0).toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function variantText(i){const v=(i.version||'').trim();return v?`Talla ${i.size} · ${v}`:`Talla ${i.size}`;}
+function shortText(i){const v=(i.version||'').trim();return v?`${i.name} (${i.size}/${v})`:`${i.name} (${i.size})`;}
+function openScreen(name){toggleToolsDrawer(false);document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav-pill').forEach(p=>{if(p.id&&p.id.startsWith('nav-'))p.classList.remove('active');});const t=document.getElementById('screen-'+name);if(t)t.classList.add('active');const b=document.getElementById('nav-'+name);if(b)b.classList.add('active');if(name==='portada')renderPortada();if(name==='bcv')calcBcv();window.scrollTo(0,0);}
+function renderPortada(){const t=todayISO(),sT=state.sales.filter(s=>s.date===t),eT=state.expenses.filter(e=>e.date===t),ing=sT.reduce((a,b)=>a+b.total,0),gB=sT.reduce((a,b)=>a+b.profit,0),gas=eT.reduce((a,b)=>a+b.amount,0),gan=gB-gas;document.getElementById('valIngreso').textContent=money(ing);document.getElementById('valGasto').textContent=money(gas);const el=document.getElementById('valGanancia');el.textContent=money(gan);el.className='balance-amount'+(gan<0?' negativo':'');document.getElementById('todayText').textContent=new Date().toLocaleDateString('es-VE',{weekday:'long',day:'numeric',month:'short'});}
+function syncFolderSelectors(){['itemFolder','subTargetFolder'].forEach(id=>{const s=document.getElementById(id),p=s.value;s.innerHTML='';state.folders.forEach(f=>{const o=document.createElement('option');o.value=f;o.textContent=f;s.appendChild(o);});if(state.folders.includes(p))s.value=p;});syncSubfolderSelect('itemFolder','itemSubfolder');}
+function syncSubfolderSelect(fId,sId){const fV=document.getElementById(fId).value,sS=document.getElementById(sId),p=sS.value,list=state.subfolders[fV]||[];sS.innerHTML='<option value="">Sin subcarpeta</option>';list.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;sS.appendChild(o);});if(list.includes(p))sS.value=p;}
+function createFolder(){const m=document.getElementById('invActionMsg'),inp=document.getElementById('newFolderName'),name=inp.value.trim();if(!name){m.className='msg err';m.textContent='Escribe un nombre para la carpeta.';return;}if(state.folders.some(f=>f.toLowerCase()===name.toLowerCase())){m.className='msg err';m.textContent='Esa carpeta ya existe.';return;}state.folders.push(name);state.subfolders[name]=[];inp.value='';currentFolderFilter=name;saveState();m.className='msg';m.textContent=`Carpeta "${name}" creada.`;}
+function createSubfolder(){const m=document.getElementById('invActionMsg'),pF=document.getElementById('subTargetFolder').value,inp=document.getElementById('newSubfolderName'),sN=inp.value.trim();if(!pF||!sN){m.className='msg err';m.textContent='Elige carpeta padre y escribe la subcarpeta.';return;}if(!Array.isArray(state.subfolders[pF]))state.subfolders[pF]=[];if(!state.subfolders[pF].some(s=>s.toLowerCase()===sN.toLowerCase()))state.subfolders[pF].push(sN);inp.value='';saveState();m.className='msg';m.textContent=`Subcarpeta "${sN}" añadida.`;}
+function runSimpleSearch(){activeSearchTerm=(document.getElementById('searchInput').value||'').trim();renderSearchResults();}
+function clearSimpleSearch(){activeSearchTerm='';document.getElementById('searchInput').value='';renderSearchResults();}
+function renderSearchResults(){const box=document.getElementById('searchResultsBox'),q=activeSearchTerm.trim().toLowerCase();if(!q){box.innerHTML='';return;}const matches=state.items.filter(i=>[i.name,i.folder,i.subfolder,i.version,i.size].join(' ').toLowerCase().includes(q));if(!matches.length){box.innerHTML=`<div class="search-results-card"><div class="folder-title-bar"><span class="folder-name-txt">Resultados para "${activeSearchTerm}"</span><span class="f-count">0</span></div><div class="muted">Sin coincidencias.</div></div>`;return;}const rows=matches.map(item=>`<tr><td><strong>${item.name}</strong>${item.subfolder?`<span class="sub-tag">${item.subfolder}</span>`:''}</td><td>${item.folder}</td><td>${variantText(item)}</td><td><strong>${money(item.price)}</strong></td><td class="${item.stock<=2?'red-txt':''}">${item.stock===0?'0 (Agotado)':item.stock}</td><td><div class="actions-row"><button type="button" class="mini-btn price-btn" onclick="editPrice('${item.id}')">Precio</button><button type="button" class="mini-btn" onclick="adjustStock('${item.id}',1)">+1</button><button type="button" class="mini-btn del" onclick="removeItem('${item.id}')">Borrar</button></div></td></tr>`).join('');box.innerHTML=`<div class="search-results-card"><div class="folder-title-bar"><span class="folder-name-txt">Todo de "${activeSearchTerm}"</span><span class="f-count">${matches.length}</span></div><table><thead><tr><th>Producto</th><th>Carpeta</th><th>Talla / Modelo</th><th>Precio</th><th>Stock</th><th>Acciones</th></tr></thead><tbody>${rows}</tbody></table></div>`;}
+function renderSaleFlow(){const fS=document.getElementById('saleFolder'),pF=fS.value;fS.innerHTML='';state.folders.forEach(f=>{const c=state.items.filter(i=>i.folder===f&&i.stock>0).length,o=document.createElement('option');o.value=f;o.textContent=c>0?`${f} (${c})`:f;fS.appendChild(o);});if(state.folders.includes(pF))fS.value=pF;else{const first=state.folders.find(f=>state.items.some(i=>i.folder===f&&i.stock>0));if(first)fS.value=first;}onFolderChange();}
+function onFolderChange(){const f=document.getElementById('saleFolder').value,tS=document.getElementById('saleTeam'),pT=tS.value;tS.innerHTML='';const teams=[...new Set(state.items.filter(i=>i.folder===f&&i.stock>0).map(i=>i.name))];if(!teams.length){const o=document.createElement('option');o.value='';o.textContent='Sin stock en carpeta';tS.appendChild(o);}else{teams.forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;tS.appendChild(o);});if(teams.includes(pT))tS.value=pT;}onTeamChange();}
+function onTeamChange(){const f=document.getElementById('saleFolder').value,t=document.getElementById('saleTeam').value,iS=document.getElementById('saleItem'),pI=iS.value;iS.innerHTML='';const m=state.items.filter(i=>i.folder===f&&i.name===t&&i.stock>0);if(!m.length){const o=document.createElement('option');o.value='';o.textContent='Sin tallas disponibles';iS.appendChild(o);}else{m.forEach(item=>{const o=document.createElement('option');o.value=item.id;o.textContent=`${variantText(item)}${item.subfolder?' · '+item.subfolder:''} — ${item.stock} disp. (${money(item.price)})`;iS.appendChild(o);});if(m.some(x=>x.id===pI))iS.value=pI;}}
+function addToCart(){const msg=document.getElementById('saleMsg');msg.className='msg';msg.textContent='';const id=document.getElementById('saleItem').value,qty=parseInt(document.getElementById('saleQty').value||'0',10),item=state.items.find(i=>i.id===id);if(!item||item.stock<=0||qty<=0){msg.className='msg err';msg.textContent='Elige producto y cantidad válida.';return;}const ex=cart.find(c=>c.itemId===item.id),inC=ex?ex.qty:0;if(inC+qty>item.stock){msg.className='msg err';msg.textContent=`Solo quedan ${item.stock} en stock.`;return;}if(ex)ex.qty+=qty;else cart.push({itemId:item.id,name:item.name,size:item.size,version:item.version||'',price:item.price,cost:item.cost,qty});document.getElementById('saleQty').value=1;renderCart();}
+function removeCart(idx){cart.splice(idx,1);renderCart();}
+function renderCart(){const box=document.getElementById('cartList');if(!cart.length){box.innerHTML='Sin prendas agregadas.';document.getElementById('cartTotal').textContent='$0.00';document.getElementById('cartGain').textContent='';return;}box.innerHTML='';let total=0,gain=0;cart.forEach((c,idx)=>{const sub=c.price*c.qty;total+=sub;gain+=(c.price-c.cost)*c.qty;const r=document.createElement('div');r.className='cart-item';r.innerHTML=`<span><strong>${c.qty}x</strong> ${shortText(c)} — <strong>${money(sub)}</strong></span><button type="button" class="mini-btn del" onclick="removeCart(${idx})">Quitar</button>`;box.appendChild(r);});document.getElementById('cartTotal').textContent=money(total);document.getElementById('cartGain').textContent=`Ganancia: ${money(gain)}`;}
+function saveSale(){const msg=document.getElementById('saleMsg');msg.className='msg';msg.textContent='';if(!cart.length){const id=document.getElementById('saleItem').value,qty=parseInt(document.getElementById('saleQty').value||'0',10),item=state.items.find(i=>i.id===id);if(item&&qty>0&&qty<=item.stock)cart.push({itemId:item.id,name:item.name,size:item.size,version:item.version||'',price:item.price,cost:item.cost,qty});else{msg.className='msg err';msg.textContent='Agrega al menos una prenda con stock.';return;}}let total=0,profit=0,units=0;const parts=[];for(const c of cart){const item=state.items.find(i=>i.id===c.itemId);if(!item||c.qty>item.stock){msg.className='msg err';msg.textContent=`Revisa stock de ${c.name}.`;return;}item.stock-=c.qty;total+=c.price*c.qty;profit+=(c.price-c.cost)*c.qty;units+=c.qty;parts.push(`${c.qty}x ${shortText(c)}`);}state.sales.unshift({id:String(Date.now()),date:todayISO(),time:nowHM(),label:parts.join(', '),qty:units,total,profit});cart=[];document.getElementById('saleQty').value=1;saveState();renderCart();msg.textContent=`Venta guardada (${money(total)}).`;}
+function upsertProduct({folder,subfolder,name,size,version,cost,price,stock}){const matched=state.folders.find(x=>x.toLowerCase()===String(folder||'').trim().toLowerCase())||state.folders[0]||'Futbol',sub=String(subfolder||'').trim(),n=String(name||'').trim(),s=String(size||'Única').trim(),v=String(version||'').trim(),c=Number(cost)||0,p=Number(price)||0,q=Math.max(0,parseInt(stock||'0',10));if(!n||p<=0)return null;if(sub){if(!Array.isArray(state.subfolders[matched]))state.subfolders[matched]=[];if(!state.subfolders[matched].some(x=>x.toLowerCase()===sub.toLowerCase()))state.subfolders[matched].push(sub);}const f=state.items.find(i=>i.folder===matched&&(i.subfolder||'').toLowerCase()===sub.toLowerCase()&&i.name.toLowerCase()===n.toLowerCase()&&i.size.toLowerCase()===s.toLowerCase()&&(i.version||'').toLowerCase()===v.toLowerCase());if(f){f.stock+=q;if(c>0)f.cost=c;f.price=p;return{item:f};}const item={id:String(Date.now()+Math.random()),folder:matched,subfolder:sub,name:n,size:s,version:v,cost:c,price:p,stock:q};state.items.push(item);return{item};}
+function saveItem(){const msg=document.getElementById('stockMsg');msg.className='msg';msg.textContent='';const res=upsertProduct({folder:document.getElementById('itemFolder').value,subfolder:document.getElementById('itemSubfolder').value,name:document.getElementById('itemName').value,size:document.getElementById('itemSize').value,version:document.getElementById('itemVersion').value,cost:document.getElementById('itemCost').value,price:document.getElementById('itemPrice').value,stock:document.getElementById('itemQty').value});if(!res){msg.className='msg err';msg.textContent='Completa nombre y precio mayor a 0.';return;}document.getElementById('itemName').value='';document.getElementById('itemVersion').value='';document.getElementById('itemQty').value='1';saveState();msg.textContent=`Guardado: ${res.item.name}.`;}
+function importBulk(){const msg=document.getElementById('stockMsg');msg.className='msg';const fF=document.getElementById('itemFolder').value,fS=document.getElementById('itemSubfolder').value,lines=document.getElementById('bulkText').value.split('\n').map(l=>l.trim()).filter(Boolean);if(!lines.length){msg.className='msg err';msg.textContent='Pega al menos una línea.';return;}let count=0;for(const l of lines){const p=l.split(',').map(x=>x.trim());let folder=fF,subfolder=fS,name,size,version,cost,price,stock;if(p.length>=8)[folder,name,size,version,cost,price,stock='1',subfolder=fS]=p;else if(p.length===7)[folder,name,size,version,cost,price,stock='1']=p;else if(p.length===6)[name,size,version,cost,price,stock='1']=p;else continue;if(upsertProduct({folder,subfolder,name,size,version,cost,price,stock}))count++;}if(!count){msg.className='msg err';msg.textContent='Revisa el formato.';return;}document.getElementById('bulkText').value='';saveState();msg.textContent=`Cargados ${count} producto(s).`;}
+function adjustStock(id,d){const it=state.items.find(i=>i.id===id);if(!it)return;it.stock=Math.max(0,it.stock+d);saveState();}
+function editPrice(id){const it=state.items.find(i=>i.id===id);if(!it)return;const inp=prompt(`Precio nuevo para "${it.name}":`,String(it.price));if(inp===null)return;const n=parseFloat(inp.replace(',','.').trim());if(!Number.isFinite(n)||n<=0)return;it.price=n;cart=cart.map(c=>c.itemId===id?{...c,price:n}:c);saveState();renderCart();}
+function toggleManualFolderEditor(f){openManualEditorFolder=openManualEditorFolder===f?null:f;renderFolders();}
+function saveManualFolderPrices(f,enc){const m=document.getElementById('invActionMsg'),inputs=document.querySelectorAll(`[data-folder-price-input="${enc}"]`),map=new Map();for(const inp of inputs){const id=inp.getAttribute('data-item-id'),val=parseFloat(String(inp.value||'').replace(',','.').trim());if(!Number.isFinite(val)||val<=0){m.className='msg err';m.textContent='Precios deben ser mayores a 0.';return;}map.set(id,val);}state.items.forEach(it=>{if(it.folder===f&&map.has(it.id))it.price=map.get(it.id);});cart=cart.map(c=>map.has(c.itemId)?{...c,price:map.get(c.itemId)}:c);openManualEditorFolder=null;saveState();renderCart();m.className='msg';m.textContent=`Precios guardados en "${f}".`;}
+function removeItem(id){const it=state.items.find(i=>i.id===id);if(!it||!confirm(`¿Borrar "${it.name}"?`))return;state.items=state.items.filter(i=>i.id!==id);cart=cart.filter(c=>c.itemId!==id);saveState();renderCart();}
+function renderFolders(){const pills=document.getElementById('folderPills'),listBox=document.getElementById('folderList');pills.innerHTML='';listBox.innerHTML='';const allBtn=document.createElement('button');allBtn.type='button';allBtn.className='f-pill'+(currentFolderFilter==='TODAS'?' active':'');allBtn.textContent=`Todas (${state.items.length})`;allBtn.onclick=()=>{currentFolderFilter='TODAS';renderFolders();};pills.appendChild(allBtn);state.folders.forEach(f=>{const n=state.items.filter(i=>i.folder===f).length,b=document.createElement('button');b.type='button';b.className='f-pill'+(currentFolderFilter===f?' active':'');b.textContent=`${f} (${n})`;b.onclick=()=>{currentFolderFilter=f;renderFolders();};pills.appendChild(b);});(currentFolderFilter==='TODAS'?state.folders:[currentFolderFilter]).forEach(f=>{const items=state.items.filter(i=>i.folder===f);if(currentFolderFilter==='TODAS'&&!items.length)return;let inv=0,gain=0,units=0;items.forEach(i=>{const q=Math.max(0,Number(i.stock)||0),c=Number(i.cost)||0,p=Number(i.price)||0;units+=q;inv+=c*q;gain+=(p-c)*q;});const box=document.createElement('div');box.className='folder-box';const enc=encodeURIComponent(f),safe=f.replace(/'/g,"\\'"),openEd=openManualEditorFolder===f,subs=state.subfolders[f]||[];let edHtml='';if(openEd&&items.length){edHtml=`<div class="manual-folder-editor open">${items.map(it=>`<div class="manual-row"><span><strong>${it.name}</strong> <span class="muted">${variantText(it)}</span></span><input type="number" step="0.01" min="0.01" class="manual-price-input" data-folder-price-input="${enc}" data-item-id="${it.id}" value="${Number(it.price||0)}"/></div>`).join('')}<div class="actions-row" style="margin-top:10px;"><button type="button" class="mini-btn dark" onclick="saveManualFolderPrices('${safe}','${enc}')">Guardar precios</button><button type="button" class="mini-btn" onclick="toggleManualFolderEditor('${safe}')">Cancelar</button></div></div>`;}const rows=items.length?items.map(it=>`<tr><td><strong>${it.name}</strong>${it.subfolder?`<span class="sub-tag">${it.subfolder}</span>`:''}</td><td>${variantText(it)}</td><td>${money(it.cost)}</td><td><strong>${money(it.price)}</strong></td><td class="${it.stock<=2?'red-txt':''}">${it.stock===0?'0 (Agotado)':it.stock}</td><td><div class="actions-row"><button type="button" class="mini-btn price-btn" onclick="editPrice('${it.id}')">Precio</button><button type="button" class="mini-btn" onclick="adjustStock('${it.id}',1)">+1</button><button type="button" class="mini-btn" onclick="adjustStock('${it.id}',5)">+5</button><button type="button" class="mini-btn del" onclick="removeItem('${it.id}')">Borrar</button></div></td></tr>`).join(''):`<tr><td colspan="6" class="muted">Carpeta vacía.</td></tr>`;box.innerHTML=`<div class="folder-title-bar"><span class="folder-name-txt">${f}</span><div class="folder-header-right">${items.length?`<button type="button" class="mini-btn bulk-folder-btn" onclick="toggleManualFolderEditor('${safe}')">${openEd?'Cerrar edición':'Cambiar precios carpeta'}</button>`:''}<span class="f-count">${units} und. · ${items.length} ref.</span></div></div>${subs.length?`<div class="muted" style="margin-bottom:10px;">Subcarpetas: ${subs.map(s=>`<span class="sub-tag">${s}</span>`).join(' ')}</div>`:''}${edHtml}<div class="folder-totals-grid"><div class="folder-metric"><div class="folder-metric-lbl">Total invertido</div><div class="folder-metric-val">${money(inv)}</div></div><div class="folder-metric gain"><div class="folder-metric-lbl">Ganancia a conseguir</div><div class="folder-metric-val">${money(gain)}</div></div></div><table><thead><tr><th>Producto</th><th>Talla / Versión</th><th>Costo</th><th>Precio</th><th>Stock</th><th>Acciones</th></tr></thead><tbody>${rows}</tbody></table>`;listBox.appendChild(box);});if(!listBox.innerHTML)listBox.innerHTML='<div class="muted">Aún no hay mercancía registrada.</div>';renderSearchResults();}
+function saveBcvRate(){const v=parseFloat(String(document.getElementById('bcvRateInput').value||'').replace(',','.').trim());state.bcvRate=Number.isFinite(v)&&v>0?v:0;try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch{}calcBcv();}
+function calcBcv(){const rI=document.getElementById('bcvRateInput');if(document.activeElement!==rI&&state.bcvRate>0)rI.value=String(state.bcvRate);const usd=parseFloat(String(document.getElementById('bcvUsdAmount').value||'').replace(',','.').trim())||0,rate=parseFloat(String(rI.value||'').replace(',','.').trim())||0,res=document.getElementById('bcvBsResult'),txt=document.getElementById('bcvFormulaText');if(rate<=0){res.textContent='Bs. 0,00';txt.textContent='Ingresa la tasa del día para calcular.';return;}res.textContent=formatBs(usd*rate);txt.textContent=`$${usd.toFixed(2)} × Bs. ${rate.toFixed(4)} = ${formatBs(usd*rate)}`;}
+function addExpense(){const m=document.getElementById('expMsg');m.className='msg';m.textContent='';const c=document.getElementById('expConcept').value.trim(),a=parseFloat(document.getElementById('expAmount').value||'0');if(!c||a<=0){m.className='msg err';m.textContent='Escribe concepto y monto.';return;}state.expenses.unshift({id:String(Date.now()),date:todayISO(),time:nowHM(),concept:c,amount:a});document.getElementById('expConcept').value='';document.getElementById('expAmount').value='';saveState();m.textContent=`Gasto guardado (${money(a)}).`;}
+function deleteExpense(id){state.expenses=state.expenses.filter(e=>e.id!==id);saveState();}
+function addDebt(){const m=document.getElementById('debtMsg');m.className='msg';m.textContent='';const d=document.getElementById('debtorName').value.trim(),a=parseFloat(document.getElementById('debtAmount').value||'0'),p=parseFloat(document.getElementById('debtGain').value||'0'),n=document.getElementById('debtNote').value.trim();if(!d||a<=0){m.className='msg err';m.textContent='Escribe quién debe y monto.';return;}state.debts.unshift({id:String(Date.now()),debtor:d,amount:a,profit:Math.max(0,p),note:n,paid:false});document.getElementById('debtorName').value='';document.getElementById('debtAmount').value='';document.getElementById('debtGain').value='';document.getElementById('debtNote').value='';saveState();m.textContent=`Deuda anotada para ${d}.`;}
+function markPaid(id){const d=state.debts.find(x=>x.id===id);if(!d||d.paid)return;d.paid=true;state.sales.unshift({id:String(Date.now()),date:todayISO(),time:nowHM(),label:`Cobro deuda: ${d.debtor}${d.note?' ('+d.note+')':''}`,qty:1,total:d.amount,profit:d.profit||0});saveState();}
+function renderDebts(){const tb=document.getElementById('debtsBody');tb.innerHTML='';const p=state.debts.filter(d=>!d.paid);if(!p.length){tb.innerHTML='<tr><td colspan="3" class="muted">Sin deudas pendientes.</td></tr>';return;}p.forEach(d=>{const tr=document.createElement('tr');tr.innerHTML=`<td><strong>${d.debtor}</strong>${d.note?'<div class="muted">'+d.note+'</div>':''}</td><td><strong>${money(d.amount)}</strong></td><td><button type="button" class="mini-btn dark" onclick="markPaid('${d.id}')">Cobrado</button></td>`;tb.appendChild(tr);});}
+function renderLists(){const sB=document.getElementById('salesBody'),eB=document.getElementById('expensesBody'),ehB=document.getElementById('expensesHistBody');sB.innerHTML='';eB.innerHTML='';ehB.innerHTML='';const tS=state.sales.filter(s=>s.date===todayISO()),tE=state.expenses.filter(e=>e.date===todayISO());if(!tS.length)sB.innerHTML='<tr><td colspan="4" class="muted">Sin ventas hoy.</td></tr>';else tS.forEach(s=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${s.time}</td><td>${s.label}</td><td>${s.qty}</td><td><strong>${money(s.total)}</strong></td>`;sB.appendChild(tr);});if(!tE.length){eB.innerHTML='<tr><td colspan="4" class="muted">Sin gastos hoy.</td></tr>';ehB.innerHTML='<tr><td colspan="3" class="muted">Sin gastos hoy.</td></tr>';}else tE.forEach(e=>{const r1=document.createElement('tr');r1.innerHTML=`<td>${e.time}</td><td>${e.concept}</td><td><span class="red-txt">${money(e.amount)}</span></td><td><button type="button" class="mini-btn del" onclick="deleteExpense('${e.id}')">Borrar</button></td>`;eB.appendChild(r1);const r2=document.createElement('tr');r2.innerHTML=`<td>${e.time}</td><td>${e.concept}</td><td><span class="red-txt">${money(e.amount)}</span></td>`;ehB.appendChild(r2);});}
+function exportData(){const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=`respaldo-redcard-${todayISO()}.json`;a.click();URL.revokeObjectURL(u);}
+function importData(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(r.result);if(Array.isArray(p.items)&&Array.isArray(p.sales)){const folders=normalizeFoldersList(p.folders),subfolders={};folders.forEach(fo=>{const a=Array.isArray(p.subfolders&&p.subfolders[fo])?p.subfolders[fo]:[];subfolders[fo]=[...new Set(a.map(s=>String(s||'').trim()).filter(Boolean))];});state={folders,subfolders,bcvRate:Number(p.bcvRate)||0,items:p.items.map(i=>({id:i.id||String(Date.now()+Math.random()),folder:folders.find(x=>x.toLowerCase()===String(i.folder||'').trim().toLowerCase())||'Futbol',subfolder:String(i.subfolder||'').trim(),name:String(i.name||'').trim(),size:String(i.size||'Única').trim(),version:String(i.version||'').trim(),cost:Number(i.cost)||0,price:Number(i.price)||0,stock:Math.max(0,parseInt(i.stock||'0',10))})),sales:p.sales,debts:Array.isArray(p.debts)?p.debts:[],expenses:Array.isArray(p.expenses)?p.expenses:[]};saveState();alert('Copia recuperada.');}else alert('Archivo no válido.');}catch{alert('No se pudo leer el archivo.');}};r.readAsText(f);ev.target.value='';}
+function renderAll(){syncFolderSelectors();renderPortada();renderSaleFlow();renderFolders();renderDebts();renderLists();calcBcv();}
+renderAll();renderCart();
+</script></body></html>
