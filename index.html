@@ -91,15 +91,16 @@
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
+      position: relative;
     }
 
     .nav-pill {
       background: #18181b;
       color: #ffffff;
       border: 1px solid #3f3f46;
-      padding: 8px 11px;
+      padding: 8px 12px;
       border-radius: 8px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 800;
       cursor: pointer;
       transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.15s var(--ease);
@@ -129,6 +130,82 @@
     .nav-pill.ghost:hover {
       background: #f4f4f5;
       border-color: var(--red);
+    }
+
+    /* Cajón desplegable animado de Herramientas */
+    .tools-drawer {
+      display: none;
+      background: #111114;
+      color: #ffffff;
+      border-bottom: 2px solid var(--red);
+      padding: 0 16px;
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: max-height 0.36s var(--ease), opacity 0.28s var(--ease), transform 0.32s var(--ease), padding 0.28s var(--ease);
+    }
+
+    .tools-drawer.open {
+      display: block;
+      max-height: 360px;
+      opacity: 1;
+      transform: translateY(0);
+      padding: 14px 16px 18px;
+    }
+
+    .tools-drawer-inner {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .tools-drawer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #d4d4d8;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 8px;
+    }
+
+    .tool-tile {
+      background: #1c1c21;
+      border: 1px solid #3f3f46;
+      border-left: 3px solid var(--red);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #ffffff;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.16s var(--ease), background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+    }
+
+    .tool-tile:hover {
+      background: #27272d;
+      border-color: var(--red);
+      transform: translateY(-2px);
+    }
+
+    .tool-tile strong {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .tool-tile span {
+      display: block;
+      font-size: 0.74rem;
+      color: #a1a1aa;
+      margin-top: 2px;
     }
 
     .container {
@@ -391,6 +468,22 @@
     .mini-btn.del { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
     .mini-btn.del:hover { background: var(--red); color: #ffffff; }
 
+    .folder-creator-box {
+      background: #fafafa;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .search-bar-box {
+      background: #fafafa;
+      border: 1px solid var(--ink);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
     .folder-filters {
       display: flex;
       gap: 6px;
@@ -457,7 +550,6 @@
       border-radius: 999px;
     }
 
-    /* Editor manual de precios por carpeta */
     .manual-folder-editor {
       display: none;
       margin-bottom: 14px;
@@ -532,6 +624,33 @@
       font-size: 1.25rem;
       font-weight: 900;
       margin-top: 4px;
+    }
+
+    .sub-tag {
+      display: inline-block;
+      background: #f4f4f5;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .bcv-result-box {
+      margin-top: 14px;
+      background: var(--ink);
+      color: #ffffff;
+      border-left: 5px solid var(--red);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .bcv-big {
+      font-size: 1.85rem;
+      font-weight: 900;
+      margin-top: 6px;
     }
 
     .cart-box {
@@ -650,14 +769,10 @@
       </span>
     </button>
 
-    <nav class="nav-links" aria-label="Utilidades">
+    <nav class="nav-links" aria-label="Navegación principal">
       <button class="nav-pill active" id="nav-portada" onclick="openScreen('portada')">Portada</button>
       <button class="nav-pill" id="nav-venta" onclick="openScreen('venta')">Anotar venta</button>
-      <button class="nav-pill" id="nav-guardar-mercancia" onclick="openScreen('guardar-mercancia')">Guardar mercancía</button>
-      <button class="nav-pill" id="nav-ver-inventario" onclick="openScreen('ver-inventario')">Ver inventario</button>
-      <button class="nav-pill" id="nav-deudores" onclick="openScreen('deudores')">Deudores</button>
-      <button class="nav-pill" id="nav-gastos" onclick="openScreen('gastos')">Gastos</button>
-      <button class="nav-pill" id="nav-historial" onclick="openScreen('historial')">Historial</button>
+      <button class="nav-pill" id="nav-herramientas" onclick="toggleToolsDrawer()">Herramientas ▾</button>
     </nav>
 
     <div class="backup-group">
@@ -667,12 +782,48 @@
     </div>
   </header>
 
+  <!-- DESPLEGABLE ANIMADO DE HERRAMIENTAS -->
+  <div id="toolsDrawer" class="tools-drawer" aria-hidden="true">
+    <div class="tools-drawer-inner">
+      <div class="tools-drawer-top">
+        <span>Herramientas</span>
+        <button class="mini-btn" onclick="toggleToolsDrawer(false)">Cerrar ✕</button>
+      </div>
+      <div class="tools-grid">
+        <button class="tool-tile" onclick="selectTool('guardar-mercancia')">
+          <strong>Guardar mercancía</strong>
+          <span>Añadir productos o lotes</span>
+        </button>
+        <button class="tool-tile" onclick="selectTool('ver-inventario')">
+          <strong>Ver inventario</strong>
+          <span>Carpetas, subcarpetas y buscador</span>
+        </button>
+        <button class="tool-tile" onclick="selectTool('deudores')">
+          <strong>Deudores</strong>
+          <span>Cuentas por cobrar</span>
+        </button>
+        <button class="tool-tile" onclick="selectTool('gastos')">
+          <strong>Gastos</strong>
+          <span>Salidas y compras del día</span>
+        </button>
+        <button class="tool-tile" onclick="selectTool('historial')">
+          <strong>Historial</strong>
+          <span>Ventas y gastos de hoy</span>
+        </button>
+        <button class="tool-tile" onclick="selectTool('bcv')">
+          <strong>Calculadora BCV</strong>
+          <span>Dólares a bolívares</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <main class="container">
     <div id="storageAlert" class="alert-box">
       Tu navegador no está guardando datos localmente (revisa si estás en incógnito o con almacenamiento bloqueado). Usa "Guardar copia" para respaldar.
     </div>
 
-    <!-- PORTADA: SOLO INGRESO, GASTO Y GANANCIA -->
+    <!-- PORTADA -->
     <section id="screen-portada" class="screen active">
       <div class="portada-frame">
         <div class="portada-top">
@@ -697,7 +848,7 @@
       </div>
     </section>
 
-    <!-- UTILIDAD: ANOTAR VENTA -->
+    <!-- ANOTAR VENTA -->
     <section id="screen-venta" class="screen">
       <div class="panel-card">
         <div class="panel-head">
@@ -745,7 +896,7 @@
       </div>
     </section>
 
-    <!-- PÁGINA APARTE 1: GUARDAR MERCANCÍA -->
+    <!-- GUARDAR MERCANCÍA -->
     <section id="screen-guardar-mercancia" class="screen">
       <div class="panel-card">
         <div class="panel-head">
@@ -756,10 +907,14 @@
           </div>
         </div>
 
-        <div class="grid-2">
+        <div class="grid-3">
           <div>
             <label for="itemFolder">Carpeta</label>
-            <select id="itemFolder"></select>
+            <select id="itemFolder" onchange="syncSubfolderSelect('itemFolder', 'itemSubfolder')"></select>
+          </div>
+          <div>
+            <label for="itemSubfolder">Subcarpeta (opcional)</label>
+            <select id="itemSubfolder"></select>
           </div>
           <div>
             <label for="itemName">Equipo / Producto</label>
@@ -767,18 +922,18 @@
           </div>
           <div>
             <label for="itemSize">Talla</label>
-            <input type="text" id="itemSize" placeholder="Ej. M / L / 32" />
+            <input type="text" id="itemSize" placeholder="Ej. S / M / L / 32" />
           </div>
           <div>
             <label for="itemVersion">Versión (opcional)</label>
             <input type="text" id="itemVersion" placeholder="Ej. Local / Visitante / Retro" />
           </div>
           <div>
-            <label for="itemCost">Costo unitario</label>
+            <label for="itemCost">Costo unitario ($)</label>
             <input type="number" id="itemCost" min="0" step="0.01" placeholder="0.00" />
           </div>
           <div>
-            <label for="itemPrice">Precio de venta</label>
+            <label for="itemPrice">Precio de venta ($)</label>
             <input type="number" id="itemPrice" min="0" step="0.01" placeholder="0.00" />
           </div>
           <div>
@@ -793,15 +948,15 @@
         <details>
           <summary>Carga rápida por lista</summary>
           <p class="muted" style="margin:8px 0;">
-            Una línea por prenda: <code>Carpeta, Equipo/Producto, Talla, Versión, Costo, Precio, Unidades</code>
+            Una línea por prenda: <code>Carpeta, Equipo/Producto, Talla, Versión, Costo, Precio, Unidades, Subcarpeta(opcional)</code>
           </p>
-          <textarea id="bulkText" placeholder="Futbol, Barcelona, M, Local, 12, 25, 4&#10;Formula 1, Red Bull, L, , 15, 30, 3"></textarea>
+          <textarea id="bulkText" placeholder="Futbol, Real Madrid, S, Local, 12, 25, 4, Real Madrid&#10;Formula 1, Red Bull, L, , 15, 30, 3,"></textarea>
           <button class="btn btn-black" onclick="importBulk()">Cargar lista</button>
         </details>
       </div>
     </section>
 
-    <!-- PÁGINA APARTE 2: VER INVENTARIO POR CARPETAS -->
+    <!-- VER INVENTARIO + CARPETAS/SUBCARPETAS + BUSCADOR -->
     <section id="screen-ver-inventario" class="screen">
       <div class="panel-card">
         <div class="panel-head">
@@ -812,13 +967,90 @@
           </div>
         </div>
 
+        <!-- Buscador rápido por equipo, producto o talla -->
+        <div class="search-bar-box">
+          <div class="grid-2">
+            <div>
+              <label for="searchQuery">Buscar producto, equipo o talla</label>
+              <input
+                type="text"
+                id="searchQuery"
+                placeholder="Ej. Real Madrid, talla s, M, baggy, retro..."
+                oninput="renderFolders()"
+              />
+            </div>
+            <div>
+              <label for="searchSubfolder">Filtrar subcarpeta</label>
+              <select id="searchSubfolder" onchange="renderFolders()">
+                <option value="">Todas las subcarpetas</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions-row" style="margin-top:8px;">
+            <button class="mini-btn" onclick="clearSearch()">Limpiar búsqueda</button>
+          </div>
+        </div>
+
+        <!-- Crear nuevas carpetas o subcarpetas -->
+        <div class="folder-creator-box">
+          <div class="grid-3">
+            <div>
+              <label for="newFolderName">Nueva carpeta</label>
+              <input type="text" id="newFolderName" placeholder="Ej. Gorras / Conjuntos" />
+            </div>
+            <div>
+              <label for="subTargetFolder">Carpeta padre para subcarpeta</label>
+              <select id="subTargetFolder"></select>
+            </div>
+            <div>
+              <label for="newSubfolderName">Nueva subcarpeta</label>
+              <input type="text" id="newSubfolderName" placeholder="Ej. Real Madrid / Talla S" />
+            </div>
+          </div>
+          <div class="actions-row" style="margin-top:10px;">
+            <button class="mini-btn dark" onclick="createFolder()">+ Crear carpeta</button>
+            <button class="mini-btn" onclick="createSubfolder()">+ Crear subcarpeta</button>
+          </div>
+        </div>
+
         <div id="folderPills" class="folder-filters"></div>
         <div class="msg" id="invActionMsg"></div>
         <div id="folderList"></div>
       </div>
     </section>
 
-    <!-- UTILIDAD: DEUDORES -->
+    <!-- CALCULADORA BCV -->
+    <section id="screen-bcv" class="screen">
+      <div class="panel-card">
+        <div class="panel-head">
+          <h2>Calculadora BCV</h2>
+          <button class="mini-btn dark" onclick="openScreen('portada')">← Portada</button>
+        </div>
+
+        <p class="muted" style="margin-top:0;">
+          Calcula el monto en bolívares según la tasa del día. (La consulta automática de web scraping directo desde un sitio estático en GitHub Pages puede ser bloqueada por CORS, por lo que puedes fijar o actualizar la tasa del día aquí mismo al instante.)
+        </p>
+
+        <div class="grid-2">
+          <div>
+            <label for="bcvUsdAmount">Monto en dólares ($)</label>
+            <input type="number" id="bcvUsdAmount" min="0" step="0.01" value="25" oninput="calcBcv()" />
+          </div>
+          <div>
+            <label for="bcvRateInput">Tasa BCV del día (Bs. por $1)</label>
+            <input type="number" id="bcvRateInput" min="0.01" step="0.0001" placeholder="Ej. 936.35" oninput="saveBcvRate()" />
+          </div>
+        </div>
+
+        <div class="bcv-result-box">
+          <div class="muted" style="color:#fca5a5;"><strong>Equivalente en bolívares (BCV)</strong></div>
+          <div class="bcv-big" id="bcvBsResult">Bs. 0,00</div>
+          <div class="muted" id="bcvFormulaText" style="color:#d4d4d8; margin-top:4px;">Ingresa la tasa del día para calcular.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEUDORES -->
     <section id="screen-deudores" class="screen">
       <div class="panel-card">
         <div class="panel-head">
@@ -862,7 +1094,7 @@
       </div>
     </section>
 
-    <!-- UTILIDAD: GASTOS -->
+    <!-- GASTOS -->
     <section id="screen-gastos" class="screen">
       <div class="panel-card">
         <div class="panel-head">
@@ -899,7 +1131,7 @@
       </div>
     </section>
 
-    <!-- UTILIDAD: HISTORIAL -->
+    <!-- HISTORIAL -->
     <section id="screen-historial" class="screen">
       <div class="panel-card">
         <div class="panel-head">
@@ -936,9 +1168,9 @@
   </main>
 
   <script>
-    const STORAGE_KEY = 'redcard_portada_v2';
+    const STORAGE_KEY = 'redcard_portada_v3';
 
-    const FOLDERS = [
+    const BASE_FOLDERS = [
       'Formula 1',
       'Chemises deportivas',
       'Baggys',
@@ -951,6 +1183,9 @@
     ];
 
     const defaultData = {
+      folders: [...BASE_FOLDERS],
+      subfolders: {},
+      bcvRate: 0,
       items: [],
       sales: [],
       debts: [],
@@ -962,27 +1197,10 @@
     let currentFolderFilter = 'TODAS';
     let openManualEditorFolder = null;
 
-    function normFolder(raw) {
-      if (!raw) return 'Futbol';
-      const s = String(raw).trim().toLowerCase();
-      const exact = FOLDERS.find(f => f.toLowerCase() === s);
-      if (exact) return exact;
-      if (s.includes('formula') || s.includes('fórmula') || s === 'f1') return 'Formula 1';
-      if (s.includes('chemis')) return 'Chemises deportivas';
-      if (s.includes('baggy')) return 'Baggys';
-      if (s.includes('short') || s.includes('chore')) return 'Shorts';
-      if (s.includes('promoc')) return 'Futbol en promocion';
-      if (s.includes('futbol') || s.includes('fútbol')) return 'Futbol';
-      if (s.includes('boton')) return 'Beisbol botones';
-      if (s.includes('beisbol') || s.includes('béisbol')) return 'Beisbol tipo franelas';
-      if (s.includes('cortaviento') || s.includes('corta viento') || s.includes('chaqueta')) return 'Chaquetas corta viento';
-      return 'Futbol';
-    }
-
     function canStore() {
       try {
-        localStorage.setItem('__rc_v2__', '1');
-        localStorage.removeItem('__rc_v2__');
+        localStorage.setItem('__rc_v3__', '1');
+        localStorage.removeItem('__rc_v3__');
         return true;
       } catch {
         return false;
@@ -997,20 +1215,46 @@
       return JSON.parse(JSON.stringify(defaultData));
     }
 
+    function normalizeFoldersList(rawFolders) {
+      const list = Array.isArray(rawFolders) && rawFolders.length > 0 ? rawFolders : [...BASE_FOLDERS];
+      const merged = [...BASE_FOLDERS];
+      list.forEach(f => {
+        const clean = String(f || '').trim();
+        if (clean && !merged.some(x => x.toLowerCase() === clean.toLowerCase())) {
+          merged.push(clean);
+        }
+      });
+      return merged;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return cloneDefault();
         const p = JSON.parse(raw);
+        const folders = normalizeFoldersList(p.folders);
+        const subfolders = {};
+        folders.forEach(f => {
+          const arr = Array.isArray(p.subfolders && p.subfolders[f]) ? p.subfolders[f] : [];
+          subfolders[f] = [...new Set(arr.map(s => String(s || '').trim()).filter(Boolean))];
+        });
+
         return {
-          items: Array.isArray(p.items) ? p.items.map(i => ({
-            ...i,
-            folder: normFolder(i.folder),
-            version: i.version !== undefined ? i.version : '',
-            cost: Number(i.cost) || 0,
-            price: Number(i.price) || 0,
-            stock: Math.max(0, parseInt(i.stock || '0', 10))
-          })) : [],
+          folders,
+          subfolders,
+          bcvRate: Number(p.bcvRate) || 0,
+          items: Array.isArray(p.items) ? p.items.map(i => {
+            const matchedFolder = folders.find(x => x.toLowerCase() === String(i.folder || '').trim().toLowerCase()) || 'Futbol';
+            return {
+              ...i,
+              folder: matchedFolder,
+              subfolder: String(i.subfolder || '').trim(),
+              version: i.version !== undefined ? i.version : '',
+              cost: Number(i.cost) || 0,
+              price: Number(i.price) || 0,
+              stock: Math.max(0, parseInt(i.stock || '0', 10))
+            };
+          }) : [],
           sales: Array.isArray(p.sales) ? p.sales : [],
           debts: Array.isArray(p.debts) ? p.debts : [],
           expenses: Array.isArray(p.expenses) ? p.expenses : []
@@ -1030,6 +1274,18 @@
       renderAll(true);
     }
 
+    function toggleToolsDrawer(forceState) {
+      const drawer = document.getElementById('toolsDrawer');
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : !drawer.classList.contains('open');
+      drawer.classList.toggle('open', shouldOpen);
+      drawer.setAttribute('aria-hidden', shouldOpen ? 'false' : 'true');
+    }
+
+    function selectTool(screenName) {
+      toggleToolsDrawer(false);
+      openScreen(screenName);
+    }
+
     function todayISO() {
       return new Date().toISOString().slice(0, 10);
     }
@@ -1040,6 +1296,13 @@
 
     function money(n) {
       return '$' + Number(n || 0).toFixed(2);
+    }
+
+    function formatBs(n) {
+      return 'Bs. ' + Number(n || 0).toLocaleString('es-VE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
     }
 
     function variantText(item) {
@@ -1053,6 +1316,7 @@
     }
 
     function openScreen(name) {
+      toggleToolsDrawer(false);
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.nav-pill').forEach(p => {
         if (p.id && p.id.startsWith('nav-')) p.classList.remove('active');
@@ -1067,6 +1331,7 @@
       if (activeBtn) activeBtn.classList.add('active');
 
       if (name === 'portada') renderPortada(false);
+      if (name === 'bcv') calcBcv();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1106,16 +1371,116 @@
       });
     }
 
-    function initFolderSelect() {
-      const sel = document.getElementById('itemFolder');
-      if (sel.options.length === 0) {
-        FOLDERS.forEach(f => {
+    function syncFolderSelectors() {
+      const selects = ['itemFolder', 'subTargetFolder'];
+      selects.forEach(id => {
+        const sel = document.getElementById(id);
+        const prev = sel.value;
+        sel.innerHTML = '';
+        state.folders.forEach(f => {
           const opt = document.createElement('option');
           opt.value = f;
           opt.textContent = f;
           sel.appendChild(opt);
         });
+        if (state.folders.includes(prev)) sel.value = prev;
+      });
+
+      syncSubfolderSelect('itemFolder', 'itemSubfolder');
+      syncSearchSubfolders();
+    }
+
+    function syncSubfolderSelect(folderSelectId, subSelectId) {
+      const folderVal = document.getElementById(folderSelectId).value;
+      const subSel = document.getElementById(subSelectId);
+      const prevSub = subSel.value;
+      const list = state.subfolders[folderVal] || [];
+
+      subSel.innerHTML = '<option value="">Sin subcarpeta</option>';
+      list.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = s;
+        subSel.appendChild(opt);
+      });
+      if (list.includes(prevSub)) subSel.value = prevSub;
+    }
+
+    function syncSearchSubfolders() {
+      const sel = document.getElementById('searchSubfolder');
+      const prev = sel.value;
+      const allSubs = new Set();
+
+      Object.values(state.subfolders).forEach(arr => {
+        (arr || []).forEach(s => allSubs.add(s));
+      });
+      state.items.forEach(i => {
+        if (i.subfolder) allSubs.add(i.subfolder);
+      });
+
+      sel.innerHTML = '<option value="">Todas las subcarpetas</option>';
+      [...allSubs].sort((a, b) => a.localeCompare(b)).forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = s;
+        sel.appendChild(opt);
+      });
+      if ([...allSubs].includes(prev)) sel.value = prev;
+    }
+
+    function createFolder() {
+      const m = document.getElementById('invActionMsg');
+      const input = document.getElementById('newFolderName');
+      const name = input.value.trim();
+      if (!name) {
+        m.className = 'msg err';
+        m.textContent = 'Escribe un nombre para la nueva carpeta.';
+        return;
       }
+      if (state.folders.some(f => f.toLowerCase() === name.toLowerCase())) {
+        m.className = 'msg err';
+        m.textContent = 'Esa carpeta ya existe.';
+        return;
+      }
+      state.folders.push(name);
+      state.subfolders[name] = [];
+      input.value = '';
+      currentFolderFilter = name;
+      saveState();
+      m.className = 'msg';
+      m.textContent = `Carpeta "${name}" creada.`;
+    }
+
+    function createSubfolder() {
+      const m = document.getElementById('invActionMsg');
+      const parentFolder = document.getElementById('subTargetFolder').value;
+      const input = document.getElementById('newSubfolderName');
+      const subName = input.value.trim();
+
+      if (!parentFolder || !subName) {
+        m.className = 'msg err';
+        m.textContent = 'Elige la carpeta padre y escribe el nombre de la subcarpeta.';
+        return;
+      }
+
+      if (!Array.isArray(state.subfolders[parentFolder])) {
+        state.subfolders[parentFolder] = [];
+      }
+
+      if (!state.subfolders[parentFolder].some(s => s.toLowerCase() === subName.toLowerCase())) {
+        state.subfolders[parentFolder].push(subName);
+      }
+
+      input.value = '';
+      saveState();
+      m.className = 'msg';
+      m.textContent = `Subcarpeta "${subName}" añadida en "${parentFolder}".`;
+    }
+
+    function clearSearch() {
+      document.getElementById('searchQuery').value = '';
+      document.getElementById('searchSubfolder').value = '';
+      renderFolders();
     }
 
     function renderSaleFlow() {
@@ -1123,7 +1488,7 @@
       const prevF = fSel.value;
       fSel.innerHTML = '';
 
-      FOLDERS.forEach(f => {
+      state.folders.forEach(f => {
         const c = state.items.filter(i => i.folder === f && i.stock > 0).length;
         const opt = document.createElement('option');
         opt.value = f;
@@ -1131,10 +1496,10 @@
         fSel.appendChild(opt);
       });
 
-      if (FOLDERS.includes(prevF)) {
+      if (state.folders.includes(prevF)) {
         fSel.value = prevF;
       } else {
-        const first = FOLDERS.find(f => state.items.some(i => i.folder === f && i.stock > 0));
+        const first = state.folders.find(f => state.items.some(i => i.folder === f && i.stock > 0));
         if (first) fSel.value = first;
       }
 
@@ -1182,7 +1547,8 @@
         matches.forEach(item => {
           const opt = document.createElement('option');
           opt.value = item.id;
-          opt.textContent = `${variantText(item)} — ${item.stock} disp. (${money(item.price)})`;
+          const subTxt = item.subfolder ? ` · ${item.subfolder}` : '';
+          opt.textContent = `${variantText(item)}${subTxt} — ${item.stock} disp. (${money(item.price)})`;
           iSel.appendChild(opt);
         });
         if (matches.some(m => m.id === prevI)) iSel.value = prevI;
@@ -1326,8 +1692,10 @@
       msg.textContent = `Venta guardada (${money(total)}).`;
     }
 
-    function upsertProduct({ folder, name, size, version, cost, price, stock }) {
-      const f = normFolder(folder);
+    function upsertProduct({ folder, subfolder, name, size, version, cost, price, stock }) {
+      const rawFolder = String(folder || '').trim();
+      const matched = state.folders.find(x => x.toLowerCase() === rawFolder.toLowerCase()) || state.folders[0] || 'Futbol';
+      const sub = String(subfolder || '').trim();
       const n = (name || '').trim();
       const s = (size || 'Única').trim();
       const v = (version || '').trim();
@@ -1337,8 +1705,16 @@
 
       if (!n || p <= 0) return null;
 
+      if (sub) {
+        if (!Array.isArray(state.subfolders[matched])) state.subfolders[matched] = [];
+        if (!state.subfolders[matched].some(x => x.toLowerCase() === sub.toLowerCase())) {
+          state.subfolders[matched].push(sub);
+        }
+      }
+
       const found = state.items.find(
-        i => i.folder === f &&
+        i => i.folder === matched &&
+             (i.subfolder || '').toLowerCase() === sub.toLowerCase() &&
              i.name.toLowerCase() === n.toLowerCase() &&
              i.size.toLowerCase() === s.toLowerCase() &&
              (i.version || '').toLowerCase() === v.toLowerCase()
@@ -1353,7 +1729,8 @@
 
       const item = {
         id: String(Date.now() + Math.random()),
-        folder: f,
+        folder: matched,
+        subfolder: sub,
         name: n,
         size: s,
         version: v,
@@ -1372,6 +1749,7 @@
 
       const res = upsertProduct({
         folder: document.getElementById('itemFolder').value,
+        subfolder: document.getElementById('itemSubfolder').value,
         name: document.getElementById('itemName').value,
         size: document.getElementById('itemSize').value,
         version: document.getElementById('itemVersion').value,
@@ -1390,13 +1768,14 @@
       document.getElementById('itemVersion').value = '';
       document.getElementById('itemQty').value = '1';
       saveState();
-      msg.textContent = `Guardado en ${res.item.folder}: ${res.item.name}.`;
+      msg.textContent = `Guardado en ${res.item.folder}${res.item.subfolder ? ' / ' + res.item.subfolder : ''}: ${res.item.name}.`;
     }
 
     function importBulk() {
       const msg = document.getElementById('stockMsg');
       msg.className = 'msg';
       const fallbackF = document.getElementById('itemFolder').value;
+      const fallbackSub = document.getElementById('itemSubfolder').value;
       const lines = document.getElementById('bulkText').value.split('\n').map(l => l.trim()).filter(Boolean);
 
       if (lines.length === 0) {
@@ -1409,13 +1788,15 @@
       for (const line of lines) {
         const p = line.split(',').map(x => x.trim());
         let folder = fallbackF;
+        let subfolder = fallbackSub;
         let name, size, version, cost, price, stock;
 
-        if (p.length >= 7) [folder, name, size, version, cost, price, stock = '1'] = p;
+        if (p.length >= 8) [folder, name, size, version, cost, price, stock = '1', subfolder = fallbackSub] = p;
+        else if (p.length === 7) [folder, name, size, version, cost, price, stock = '1'] = p;
         else if (p.length === 6) [name, size, version, cost, price, stock = '1'] = p;
         else continue;
 
-        if (upsertProduct({ folder, name, size, version, cost, price, stock })) count++;
+        if (upsertProduct({ folder, subfolder, name, size, version, cost, price, stock })) count++;
       }
 
       if (count === 0) {
@@ -1526,9 +1907,32 @@
       return { invested, potentialGain, units };
     }
 
+    function matchesSearch(item, qLower, subFilter) {
+      if (subFilter && (item.subfolder || '').toLowerCase() !== subFilter.toLowerCase()) {
+        return false;
+      }
+      if (!qLower) return true;
+
+      const cleanedQuery = qLower.replace(/^talla\s+/i, '').trim();
+      const haystack = [
+        item.name,
+        item.size,
+        item.version,
+        item.subfolder,
+        item.folder,
+        `talla ${item.size}`
+      ].join(' ').toLowerCase();
+
+      return haystack.includes(qLower) || (cleanedQuery && haystack.includes(cleanedQuery));
+    }
+
     function renderFolders() {
       const pills = document.getElementById('folderPills');
       const listBox = document.getElementById('folderList');
+      const qLower = (document.getElementById('searchQuery').value || '').trim().toLowerCase();
+      const subFilter = document.getElementById('searchSubfolder').value || '';
+      const hasActiveSearch = Boolean(qLower || subFilter);
+
       pills.innerHTML = '';
       listBox.innerHTML = '';
 
@@ -1538,7 +1942,7 @@
       allBtn.onclick = () => { currentFolderFilter = 'TODAS'; renderFolders(); };
       pills.appendChild(allBtn);
 
-      FOLDERS.forEach(f => {
+      state.folders.forEach(f => {
         const n = state.items.filter(i => i.folder === f).length;
         const btn = document.createElement('button');
         btn.className = 'f-pill' + (currentFolderFilter === f ? ' active' : '');
@@ -1547,25 +1951,30 @@
         pills.appendChild(btn);
       });
 
-      const targetFolders = currentFolderFilter === 'TODAS' ? FOLDERS : [currentFolderFilter];
+      const targetFolders = currentFolderFilter === 'TODAS' ? state.folders : [currentFolderFilter];
 
       targetFolders.forEach(f => {
-        const items = state.items.filter(i => i.folder === f);
-        if (currentFolderFilter === 'TODAS' && items.length === 0) return;
+        const folderItemsAll = state.items.filter(i => i.folder === f);
+        const filteredItems = folderItemsAll.filter(it => matchesSearch(it, qLower, subFilter));
 
-        const { invested, potentialGain, units } = computeFolderMetrics(items);
+        if (currentFolderFilter === 'TODAS' && !hasActiveSearch && folderItemsAll.length === 0) return;
+        if (hasActiveSearch && filteredItems.length === 0) return;
+
+        const displayItems = hasActiveSearch ? filteredItems : folderItemsAll;
+        const { invested, potentialGain, units } = computeFolderMetrics(displayItems);
         const box = document.createElement('div');
         box.className = 'folder-box';
 
         const encodedF = encodeURIComponent(f);
         const safeFolderArg = f.replace(/'/g, "\\'");
         const isEditorOpen = openManualEditorFolder === f;
+        const subsForFolder = state.subfolders[f] || [];
 
         let manualEditorHtml = '';
-        if (isEditorOpen && items.length > 0) {
-          const rowsEditor = items.map(item => `
+        if (isEditorOpen && displayItems.length > 0) {
+          const rowsEditor = displayItems.map(item => `
             <div class="manual-row">
-              <span><strong>${item.name}</strong> — <span class="muted">${variantText(item)}</span></span>
+              <span><strong>${item.name}</strong> — <span class="muted">${variantText(item)}${item.subfolder ? ' · ' + item.subfolder : ''}</span></span>
               <input
                 type="number"
                 step="0.01"
@@ -1591,15 +2000,16 @@
         }
 
         let rows = '';
-        if (items.length === 0) {
+        if (displayItems.length === 0) {
           rows = `<tr><td colspan="6" class="muted">Carpeta vacía.</td></tr>`;
         } else {
-          items.forEach(item => {
+          displayItems.forEach(item => {
             const low = item.stock <= 2 ? 'red-txt' : '';
             const stText = item.stock === 0 ? '0 (Agotado)' : item.stock;
+            const subBadge = item.subfolder ? `<span class="sub-tag">${item.subfolder}</span>` : '';
             rows += `
               <tr>
-                <td><strong>${item.name}</strong></td>
+                <td><strong>${item.name}</strong>${subBadge}</td>
                 <td>${variantText(item)}</td>
                 <td>${money(item.cost)}</td>
                 <td><strong>${money(item.price)}</strong></td>
@@ -1617,14 +2027,19 @@
           });
         }
 
+        const subsSummary = subsForFolder.length > 0
+          ? `<div class="muted" style="margin-bottom:10px;">Subcarpetas: ${subsForFolder.map(s => `<span class="sub-tag">${s}</span>`).join(' ')}</div>`
+          : '';
+
         box.innerHTML = `
           <div class="folder-title-bar">
             <span class="folder-name-txt">${f}</span>
             <div class="folder-header-right">
-              ${items.length > 0 ? `<button class="mini-btn bulk-folder-btn" onclick="toggleManualFolderEditor('${safeFolderArg}')">${isEditorOpen ? 'Cerrar edición' : 'Cambiar precios carpeta'}</button>` : ''}
-              <span class="f-count">${units} und. · ${items.length} ref.</span>
+              ${displayItems.length > 0 ? `<button class="mini-btn bulk-folder-btn" onclick="toggleManualFolderEditor('${safeFolderArg}')">${isEditorOpen ? 'Cerrar edición' : 'Cambiar precios carpeta'}</button>` : ''}
+              <span class="f-count">${units} und. · ${displayItems.length} ref.</span>
             </div>
           </div>
+          ${subsSummary}
           ${manualEditorHtml}
           <div class="folder-totals-grid">
             <div class="folder-metric">
@@ -1654,8 +2069,41 @@
       });
 
       if (listBox.innerHTML === '') {
-        listBox.innerHTML = '<div class="muted">Aún no hay mercancía registrada. Ve a "Guardar mercancía" para agregar.</div>';
+        listBox.innerHTML = hasActiveSearch
+          ? '<div class="muted">No se encontraron productos con ese filtro o búsqueda.</div>'
+          : '<div class="muted">Aún no hay mercancía registrada. Ve a "Guardar mercancía" para agregar.</div>';
       }
+    }
+
+    function saveBcvRate() {
+      const val = parseFloat(String(document.getElementById('bcvRateInput').value || '').replace(',', '.').trim());
+      state.bcvRate = Number.isFinite(val) && val > 0 ? val : 0;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+      calcBcv();
+    }
+
+    function calcBcv() {
+      const rateInput = document.getElementById('bcvRateInput');
+      if (document.activeElement !== rateInput && state.bcvRate > 0) {
+        rateInput.value = String(state.bcvRate);
+      }
+
+      const usd = parseFloat(String(document.getElementById('bcvUsdAmount').value || '').replace(',', '.').trim()) || 0;
+      const rate = parseFloat(String(rateInput.value || '').replace(',', '.').trim()) || 0;
+      const resEl = document.getElementById('bcvBsResult');
+      const fText = document.getElementById('bcvFormulaText');
+
+      if (rate <= 0) {
+        resEl.textContent = 'Bs. 0,00';
+        fText.textContent = 'Escribe la tasa BCV del día para calcular.';
+        return;
+      }
+
+      const totalBs = usd * rate;
+      resEl.textContent = formatBs(totalBs);
+      fText.textContent = `$${usd.toFixed(2)} × Bs. ${rate.toFixed(4)} = ${formatBs(totalBs)}`;
     }
 
     function addExpense() {
@@ -1822,15 +2270,28 @@
         try {
           const p = JSON.parse(reader.result);
           if (Array.isArray(p.items) && Array.isArray(p.sales)) {
+            const folders = normalizeFoldersList(p.folders);
+            const subfolders = {};
+            folders.forEach(f => {
+              const arr = Array.isArray(p.subfolders && p.subfolders[f]) ? p.subfolders[f] : [];
+              subfolders[f] = [...new Set(arr.map(s => String(s || '').trim()).filter(Boolean))];
+            });
             state = {
-              items: p.items.map(i => ({
-                ...i,
-                folder: normFolder(i.folder),
-                version: i.version !== undefined ? i.version : '',
-                cost: Number(i.cost) || 0,
-                price: Number(i.price) || 0,
-                stock: Math.max(0, parseInt(i.stock || '0', 10))
-              })),
+              folders,
+              subfolders,
+              bcvRate: Number(p.bcvRate) || 0,
+              items: p.items.map(i => {
+                const matchedFolder = folders.find(x => x.toLowerCase() === String(i.folder || '').trim().toLowerCase()) || 'Futbol';
+                return {
+                  ...i,
+                  folder: matchedFolder,
+                  subfolder: String(i.subfolder || '').trim(),
+                  version: i.version !== undefined ? i.version : '',
+                  cost: Number(i.cost) || 0,
+                  price: Number(i.price) || 0,
+                  stock: Math.max(0, parseInt(i.stock || '0', 10))
+                };
+              }),
               sales: p.sales,
               debts: Array.isArray(p.debts) ? p.debts : [],
               expenses: Array.isArray(p.expenses) ? p.expenses : []
@@ -1849,12 +2310,13 @@
     }
 
     function renderAll(animate = false) {
-      initFolderSelect();
+      syncFolderSelectors();
       renderPortada(animate);
       renderSaleFlow();
       renderFolders();
       renderDebts();
       renderLists();
+      calcBcv();
     }
 
     renderAll(false);
